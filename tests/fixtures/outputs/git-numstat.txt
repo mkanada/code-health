@@ -1,0 +1,2556 @@
+--2dc154f7f3f00d87e17e382fb8e17faa3cd5bd40	1796428643
+
+29	0	lib/app/general_settings_panel.dart
+52	0	lib/app/interface_scale.dart
+29	2	lib/settings/settings_cubit.dart
+35	3	lib/settings/settings_state.dart
+10	0	packages/zywny_ui/README.md
+8	0	packages/zywny_ui/lib/src/tokens/zywny_layout.dart
+6	0	packages/zywny_ui/lib/src/tokens/zywny_radius.dart
+13	0	packages/zywny_ui/lib/src/tokens/zywny_space.dart
+11	0	packages/zywny_ui/lib/src/tokens/zywny_tokens.dart
+19	0	packages/zywny_ui/lib/src/tokens/zywny_type.dart
+47	0	packages/zywny_ui/test/tokens/zywny_tokens_test.dart
+61	0	test/app/interface_scale_test.dart
+97	0	test/general_settings_screen_scale_test.dart
+40	1	test/settings/settings_cubit_test.dart
+--74269acdbaa81a34d0c9ee6c9b3be6d3bbb9c05d	1796419993
+
+1	1	lib/practice/practice_colors.dart
+1	1	lib/trail/trail_widgets.dart
+1	76	lib/ui/theme.dart
+2	2	packages/zywny_ui/README.md
+25	24	packages/zywny_ui/lib/src/tokens/z_palette.dart
+3	3	test/phone_chrome_test.dart
+13	19	test/theme_test.dart
+40	32	test/ui/theme_retrato_test.dart
+1	2	tool/catraca_estilo.txt
+--639f94b34a8881d413abd5d5e2050b3b5fc6111f	1796416762
+
+130	121	lib/about/about_screen.dart
+83	66	lib/app/general_settings_panel.dart
+16	26	lib/app/libraries_section.dart
+14	16	lib/app/splash_screen.dart
+2	1	lib/audio/sound_engine_debug_panel_native.dart
+13	32	lib/auth/account_settings_section.dart
+47	44	lib/auth/auth_gate.dart
+100	78	lib/auth/sign_in_screen.dart
+46	39	lib/diag/audio_recording_corner.dart
+23	20	lib/diag/audio_recording_help.dart
+44	39	lib/diag/bug_report_page.dart
+12	10	lib/midi/midi_device_picker.dart
+2	1	lib/midi/midi_monitor_panel.dart
+54	60	lib/practice/latency_meter_screen.dart
+64	47	lib/practice/practice_tools.dart
+14	10	lib/practice/review_button.dart
+9	8	lib/practice/shift_banner.dart
+67	36	lib/practice/transpose_check.dart
+121	144	lib/trail/trail_widgets.dart
+3	3	lib/ui/page_pager.dart
+172	160	lib/ui/phone_chrome.dart
+3	3	lib/ui/practice_legend.dart
+27	28	lib/ui/side_panel.dart
+16	18	lib/ui/transpose_widgets.dart
+11	11	lib/ui/widgets.dart
+2	1	packages/zywny_library/lib/library_installer.dart
+2	0	packages/zywny_library/pubspec.yaml
+13	36	tool/catraca_estilo.txt
+--336ddc2388f6bd4ea96c8ad6cb02c1e659eb0d60	1796413423
+
+5	1	packages/zywny_ui/README.md
+14	0	packages/zywny_ui/lib/src/tokens/zywny_type.dart
+16	0	packages/zywny_ui/test/tokens/zywny_tokens_test.dart
+--2350b6c11dd90a0b81cde0f65c9420a43c2fcd33	1796347326
+
+5	2	lib/auth/sign_in_screen.dart
+22	15	packages/zywny_ui/README.md
+7	2	packages/zywny_ui/lib/src/marks/z_badge.dart
+6	6	packages/zywny_ui/lib/src/marks/z_tone.dart
+3	1	packages/zywny_ui/lib/src/theme/app_theme.dart
+9	5	packages/zywny_ui/lib/src/tokens/z_palette.dart
+15	0	packages/zywny_ui/lib/src/tokens/zywny_colors.dart
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_formularios.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_marcas.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_retorno.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_tokens.png
+29	0	packages/zywny_ui/test/components/controls_theme_test.dart
+-	-	packages/zywny_ui/test/components/goldens/botoes_e_controles.png
+-	-	packages/zywny_ui/test/components/goldens/z_badge.png
+-	-	packages/zywny_ui/test/components/goldens/z_banner.png
+-	-	packages/zywny_ui/test/components/goldens/z_confirm.png
+-	-	packages/zywny_ui/test/components/goldens/z_pill.png
+-	-	packages/zywny_ui/test/components/goldens/z_setting_row.png
+7	1	packages/zywny_ui/test/components/z_badge_test.dart
+4	4	packages/zywny_ui/test/components/z_banner_test.dart
+-	-	packages/zywny_ui/test/guide/goldens/fazer_banner.png
+-	-	packages/zywny_ui/test/guide/goldens/fazer_confirmar_destrutivo.png
+64	26	packages/zywny_ui/test/tokens/contrast_test.dart
+8	5	packages/zywny_ui/test/tokens/zywny_tokens_test.dart
+12	0	test/ui/theme_retrato_test.dart
+2	2	tool/catraca_estilo.txt
+--3b73a1494d5bf7cdde52bf2a3015c69e3eea9e8a	1796331240
+
+17	0	AGENTS.md
+58	4	lib/about/about_cubit.dart
+58	32	lib/about/about_screen.dart
+27	116	lib/ui/theme.dart
+607	0	packages/zywny_ui/README.md
+4	0	packages/zywny_ui/analysis_options.yaml
+84	0	packages/zywny_ui/lib/src/catalog/catalog_buttons_page.dart
+119	0	packages/zywny_ui/lib/src/catalog/catalog_feedback_page.dart
+151	0	packages/zywny_ui/lib/src/catalog/catalog_forms_page.dart
+67	0	packages/zywny_ui/lib/src/catalog/catalog_marks_page.dart
+193	0	packages/zywny_ui/lib/src/catalog/catalog_structure_page.dart
+153	0	packages/zywny_ui/lib/src/catalog/catalog_tokens_page.dart
+77	0	packages/zywny_ui/lib/src/catalog/catalog_type_page.dart
+60	0	packages/zywny_ui/lib/src/catalog/z_catalog_screen.dart
+47	0	packages/zywny_ui/lib/src/catalog/z_catalog_shortcut.dart
+52	0	packages/zywny_ui/lib/src/catalog/z_catalog_specimen.dart
+90	0	packages/zywny_ui/lib/src/feedback/z_banner.dart
+77	0	packages/zywny_ui/lib/src/feedback/z_confirm.dart
+59	0	packages/zywny_ui/lib/src/feedback/z_empty_state.dart
+22	0	packages/zywny_ui/lib/src/feedback/z_snack.dart
+28	0	packages/zywny_ui/lib/src/layout/z_gap.dart
+31	0	packages/zywny_ui/lib/src/layout/z_page_column.dart
+22	0	packages/zywny_ui/lib/src/layout/z_safe_sides.dart
+57	0	packages/zywny_ui/lib/src/marks/z_badge.dart
+64	0	packages/zywny_ui/lib/src/marks/z_pill.dart
+56	0	packages/zywny_ui/lib/src/marks/z_stat_tile.dart
+65	0	packages/zywny_ui/lib/src/marks/z_tone.dart
+136	0	packages/zywny_ui/lib/src/structure/z_card.dart
+68	0	packages/zywny_ui/lib/src/structure/z_list_row.dart
+59	0	packages/zywny_ui/lib/src/structure/z_section.dart
+211	0	packages/zywny_ui/lib/src/structure/z_setting_row.dart
+148	0	packages/zywny_ui/lib/src/theme/app_theme.dart
+30	0	packages/zywny_ui/lib/src/tokens/z_palette.dart
+135	0	packages/zywny_ui/lib/src/tokens/zywny_colors.dart
+19	0	packages/zywny_ui/lib/src/tokens/zywny_layout.dart
+27	0	packages/zywny_ui/lib/src/tokens/zywny_radius.dart
+61	0	packages/zywny_ui/lib/src/tokens/zywny_space.dart
+73	0	packages/zywny_ui/lib/src/tokens/zywny_tokens.dart
+121	0	packages/zywny_ui/lib/src/tokens/zywny_type.dart
+28	0	packages/zywny_ui/lib/zywny_ui.dart
+23	0	packages/zywny_ui/pubspec.yaml
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_botoes.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_estrutura.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_formularios.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_marcas.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_retorno.png
+-	-	packages/zywny_ui/test/catalog/goldens/catalogo_tokens.png
+222	0	packages/zywny_ui/test/catalog/z_catalog_screen_test.dart
+71	0	packages/zywny_ui/test/catalog/z_catalog_shortcut_test.dart
+74	0	packages/zywny_ui/test/components/controls_theme_test.dart
+-	-	packages/zywny_ui/test/components/goldens/botoes_e_controles.png
+-	-	packages/zywny_ui/test/components/goldens/z_badge.png
+-	-	packages/zywny_ui/test/components/goldens/z_banner.png
+-	-	packages/zywny_ui/test/components/goldens/z_card.png
+-	-	packages/zywny_ui/test/components/goldens/z_confirm.png
+-	-	packages/zywny_ui/test/components/goldens/z_empty_state.png
+-	-	packages/zywny_ui/test/components/goldens/z_gap.png
+-	-	packages/zywny_ui/test/components/goldens/z_list_row.png
+-	-	packages/zywny_ui/test/components/goldens/z_list_row_rolagem.png
+-	-	packages/zywny_ui/test/components/goldens/z_page_column.png
+-	-	packages/zywny_ui/test/components/goldens/z_pill.png
+-	-	packages/zywny_ui/test/components/goldens/z_section.png
+-	-	packages/zywny_ui/test/components/goldens/z_setting_row.png
+-	-	packages/zywny_ui/test/components/goldens/z_snack.png
+-	-	packages/zywny_ui/test/components/goldens/z_stat_tile.png
+89	0	packages/zywny_ui/test/components/z_badge_test.dart
+130	0	packages/zywny_ui/test/components/z_banner_test.dart
+112	0	packages/zywny_ui/test/components/z_card_test.dart
+104	0	packages/zywny_ui/test/components/z_confirm_test.dart
+80	0	packages/zywny_ui/test/components/z_empty_state_test.dart
+81	0	packages/zywny_ui/test/components/z_gap_test.dart
+173	0	packages/zywny_ui/test/components/z_list_row_test.dart
+87	0	packages/zywny_ui/test/components/z_page_column_test.dart
+76	0	packages/zywny_ui/test/components/z_pill_test.dart
+90	0	packages/zywny_ui/test/components/z_section_test.dart
+147	0	packages/zywny_ui/test/components/z_setting_row_test.dart
+129	0	packages/zywny_ui/test/components/z_snack_test.dart
+53	0	packages/zywny_ui/test/components/z_stat_tile_test.dart
+74	0	packages/zywny_ui/test/flutter_test_config.dart
+-	-	packages/zywny_ui/test/fonts/IBMPlexSans-Bold.ttf
+-	-	packages/zywny_ui/test/fonts/IBMPlexSans-Italic.ttf
+-	-	packages/zywny_ui/test/fonts/IBMPlexSans-Medium.ttf
+-	-	packages/zywny_ui/test/fonts/IBMPlexSans-Regular.ttf
+-	-	packages/zywny_ui/test/fonts/IBMPlexSans-SemiBold.ttf
+93	0	packages/zywny_ui/test/fonts/OFL-IBMPlexSans.txt
+93	0	packages/zywny_ui/test/fonts/OFL-SourceSerif4.txt
+-	-	packages/zywny_ui/test/fonts/SourceSerif4-Bold.ttf
+-	-	packages/zywny_ui/test/fonts/SourceSerif4-Regular.ttf
+-	-	packages/zywny_ui/test/fonts/SourceSerif4-SemiBold.ttf
+30	0	packages/zywny_ui/test/fonts_test.dart
+171	0	packages/zywny_ui/test/guide/do_dont_test.dart
+-	-	packages/zywny_ui/test/guide/goldens/fazer_banner.png
+-	-	packages/zywny_ui/test/guide/goldens/fazer_confirmar_destrutivo.png
+-	-	packages/zywny_ui/test/guide/goldens/fazer_um_principal.png
+-	-	packages/zywny_ui/test/guide/goldens/fazer_zcard.png
+-	-	packages/zywny_ui/test/guide/goldens/nao_fazer_card_solto.png
+-	-	packages/zywny_ui/test/guide/goldens/nao_fazer_dois_principais.png
+-	-	packages/zywny_ui/test/guide/goldens/nao_fazer_snack_para_estado.png
+26	0	packages/zywny_ui/test/support/pump_z.dart
+194	0	packages/zywny_ui/test/tokens/contrast_test.dart
+158	0	packages/zywny_ui/test/tokens/zywny_tokens_test.dart
+4	0	pubspec.yaml
+87	10	test/about/about_cubit_test.dart
+90	0	test/about/about_screen_catalog_test.dart
+84	0	test/ui/theme_retrato_test.dart
+193	0	tool/catraca_estilo.sh
+42	0	tool/catraca_estilo.txt
+--9f96b626de96390bf959c072e54ddaa067d1f5a5	1796164842
+
+1	45	lib/auth/account_settings_section.dart
+36	8	lib/auth/auth_gate.dart
+7	5	lib/auth/sign_in_screen.dart
+59	0	test/auth/auth_gate_nickname_test.dart
+42	0	test/auth/sign_in_screen_test.dart
+--18e71dc070d16596e0e1ecb1060af32f24ddd0f8	1796157765
+
+6	2	lib/auth/auth_gate.dart
+82	36	lib/auth/sign_in_screen.dart
+9	0	lib/ui/theme.dart
+54	0	test/auth/sign_in_screen_test.dart
+27	0	test/theme_test.dart
+--e88bc8b8a310bbb4489ffb7094bd5b7ea4e6a3e5	1796153433
+
+9	1	lib/auth/auth_gate.dart
+10	2	lib/auth/sign_in_screen.dart
+55	0	test/auth/sign_in_screen_test.dart
+--cfacae5f23b8c19f70f4c664d183987af193278b	1796131034
+
+70	0	lib/practice/practice_controller.dart
+155	0	lib/practice/round_log.dart
+303	0	test/practice_round_log_test.dart
+125	0	test/round_log_test.dart
+--8672284ab6b0ce6579d922a63cca67d24d517ec7	1796119559
+
+53	29	lib/practice/count_in_overlay.dart
+18	3	test/count_in_overlay_test.dart
+--98d12ca5b31fe4a7c77ceceab48b463e307dfe5b	1796036187
+
+21	4	tool/firebase.example.json
+70	12	tool/firebase_defines.py
+--98003671287b0e924e5d51362cf8f0839286eaa3	1796003658
+
+7	1	lib/practice/practice_controller.dart
+29	3	lib/practice/practice_session.dart
+27	0	test/practice_rewind_test.dart
+36	0	test/practice_session_realtime_test.dart
+--b71527cf441c61a1b931251834fc3263e1065054	1795890242
+
+1	1	score_bridge/lib/src/ghost_layer.dart
+1	1	score_bridge/lib/src/page_layers.dart
+1	1	score_bridge/lib/src/stand_in_layer.dart
+18	0	score_bridge/test/ghost_cubit_test.dart
+--f025f2c9e2c9cfeb33b2505dd98f2b9763813768	1795724272
+
+11	2	lib/practice/measure_rewind.dart
+72	19	lib/practice/practice_controller.dart
+6	1	lib/practice/repeat_ladder.dart
+258	0	test/practice_rewind_test.dart
+48	0	test/repeat_ladder_test.dart
+--2f4ce7b2925a57ac452dcf7c45d57e52af19c2b7	1795704805
+
+5	0	dart_test.yaml
+5	1	packages/zywny_audio/test/performance_track_test.dart
+5	0	score_bridge/dart_test.yaml
+4	1	score_bridge/test/score_cubit_test.dart
+60	0	tool/testes_comum.sh
+--d46a9a63e719e901edfe20bc29608a781d684733	1795700555
+
+5	2	lib/ui/phone_chrome.dart
+27	0	test/phone_chrome_test.dart
+--72d275cdabea360f47d64b3919eb21cf59e87108	1795698013
+
+4	2	lib/ui/phone_chrome.dart
+167	54	score_bridge/lib/src/band.dart
+70	0	score_bridge/test/band_test.dart
+13	1	test/phone_chrome_test.dart
+--db7909904693a5352604ea2d8fba04c5b44cda18	1795659198
+
+14	4	lib/app/general_settings_panel.dart
+2	0	packages/zywny_clock/README.md
+17	0	packages/zywny_clock/lib/src/app_clock_wait.dart
+1	0	packages/zywny_clock/lib/zywny_clock.dart
+41	0	packages/zywny_clock/test/app_clock_wait_test.dart
+2	1	test/bug_report_settings_test.dart
+2	0	test/general_settings_trail_test.dart
+3	0	test/latency_meter_screen_test.dart
+2	0	test/settings_vocabulary_test.dart
+--9921b3cc358c9009bfb2b8862cbe4fa8feab8a34	1795652801
+
+4	4	lib/app/general_settings_panel.dart
+8	8	lib/app/splash_cubit.dart
+7	1	lib/app/splash_screen.dart
+5	4	lib/audio/sound_engine_debug_cubit.dart
+11	2	lib/diag/audio_recording_corner.dart
+13	9	lib/diag/audio_recording_cubit.dart
+1	1	lib/diag/audio_recording_native.dart
+16	7	lib/diag/bug_report_scope.dart
+1	1	lib/practice/latency_calibration.dart
+1	1	lib/practice/latency_meter_runner.dart
+3	4	lib/practice/practice_tools.dart
+12	2	lib/practice/shift_banner.dart
+39	3	lib/practice/transpose_check.dart
+3	1	lib/render/score_renderer_native.dart
+4	4	packages/zywny_auth/lib/fake_auth_store.dart
+5	6	packages/zywny_auth/lib/src/loopback_server_io.dart
+11	7	packages/zywny_diag/lib/diag_log.dart
+2	2	packages/zywny_midi/lib/midi_out_sound_engine.dart
+30	10	test/app/splash_cubit_test.dart
+52	14	test/audio_recording_corner_test.dart
+11	2	test/bug_report_settings_test.dart
+36	18	test/bug_report_test.dart
+40	4	test/diag/audio_recording_cubit_test.dart
+21	2	test/practice/shift_banner_cubit_test.dart
+10	2	test/practice/transpose_check_cubit_test.dart
+34	13	test/shift_detector_test.dart
+10	3	test/splash_screen_test.dart
+20	0	test/support/relogio_de_teste.dart
+13	2	test/transpose_check_test.dart
+0	16	tool/catraca_relogio.txt
+--0060bb51b9f2ee8e2b1c57952fd9d7377d9cafd6	1795649591
+
+15	8	lib/practice/practice_controller.dart
+14	7	packages/zywny_audio/lib/score_audio_scheduler.dart
+11	11	packages/zywny_audio/lib/silent_sound_engine.dart
+4	0	packages/zywny_audio/pubspec.yaml
+11	7	packages/zywny_audio/test/silent_sound_engine_test.dart
+43	0	packages/zywny_clock/README.md
+1	1	score_bridge/lib/src/ghost_layer.dart
+1	1	score_bridge/lib/src/page_layers.dart
+1	1	score_bridge/lib/src/stand_in_layer.dart
+63	60	score_bridge/test/score_player_test.dart
+3	3	score_bridge/test/score_player_wait_turn_test.dart
+2	2	score_bridge/test/score_trace_test.dart
+10	0	test/alturas_no_app_test.dart
+5	0	test/practice_capture_test.dart
+3	0	test/practice_chord_spans_test.dart
+80	0	test/practice_controller_test.dart
+3	0	test/practice_hold_controller_test.dart
+3	0	test/practice_rewind_test.dart
+3	0	test/revisao_imagem_manual_test.dart
+59	1	test/score_audio_scheduler_test.dart
+4	3	test/shift_detector_test.dart
+6	0	test/trail_jumps_test.dart
+0	6	tool/catraca_relogio.txt
+--0598bc035cf8123b0601ff327ba2e76cc4fb0c27	1795647028
+
+1	0	packages/zywny_clock/analysis_options.yaml
+35	0	packages/zywny_clock/lib/src/app_clock.dart
+159	0	packages/zywny_clock/lib/src/manual_clock.dart
+66	0	packages/zywny_clock/lib/src/system_clock.dart
+20	0	packages/zywny_clock/lib/src/timer_rules.dart
+8	0	packages/zywny_clock/lib/zywny_clock.dart
+14	0	packages/zywny_clock/pubspec.yaml
+485	0	packages/zywny_clock/test/manual_clock_test.dart
+120	0	packages/zywny_clock/test/system_clock_test.dart
+5	0	pubspec.yaml
+179	0	tool/catraca_relogio.sh
+22	0	tool/catraca_relogio.txt
+--09304ceb6dd126ddb6582b9bf7e570fc73d69aca	1795638927
+
+23	0	lib/render/busy_score_renderer.dart
+59	0	packages/zywny_diag/lib/app_busy.dart
+7	1	packages/zywny_diag/lib/diag_log.dart
+102	0	test/diag/app_busy_test.dart
+54	0	test/render/busy_score_renderer_test.dart
+--0e6fec8d25ad35ab81424b84d980da1c770fddc2	1795630358
+
+4	0	AGENTS.md
+--c6bc76566cfd6e3729d353ab1083d5321a7884fa	1795613549
+
+80	27	lib/app/general_settings_panel.dart
+9	0	test/bug_report_settings_test.dart
+8	0	test/latency_meter_screen_test.dart
+9	0	test/settings_vocabulary_test.dart
+--7fdfa2611a9ccc947c5343810cfbe4edd46bec55	1795608871
+
+19	0	CLAUDE.md
+--55b52f179efe325c424ac43b9da2c187eae8c0fe	1795606715
+
+25	0	AGENTS.md
+15	17	lib/practice/shift_banner.dart
+36	0	lib/practice/shift_notice_cubit.dart
+1	0	packages/zywny_midi/lib/midi_device_manager.dart
+98	89	test/practice/shift_banner_cubit_test.dart
+53	0	test/practice/shift_notice_cubit_test.dart
+19	19	test/shift_detector_test.dart
+1	2	tool/catraca_bloc.txt
+--ac22221dd366235462abfed3e237c6d79c4b47c1	1795572778
+
+4	5	lib/midi/midi_monitor_panel.dart
+1	1	lib/practice/app_hand.dart
+1	1	lib/practice/measure_rewind.dart
+1	1	lib/practice/performance_capture.dart
+1	1	lib/practice/practice_colors.dart
+202	85	lib/practice/practice_controller.dart
+1	1	lib/practice/practice_mode.dart
+41	19	lib/practice/practice_session.dart
+2	2	lib/practice/repeat_ladder.dart
+1	1	lib/settings/settings_state.dart
+1	1	packages/zywny_music/lib/pitch_frame.dart
+15	15	test/alturas_no_app_test.dart
+97	0	test/practice/practice_state_test.dart
+136	0	test/practice/wait_mode_session_cubit_test.dart
+6	6	test/practice_capture_test.dart
+38	37	test/practice_chord_spans_test.dart
+60	60	test/practice_controller_test.dart
+21	20	test/practice_hold_controller_test.dart
+10	10	test/practice_rewind_test.dart
+23	23	test/practice_session_hold_test.dart
+20	20	test/practice_session_wait_test.dart
+4	3	test/revisao_imagem_manual_test.dart
+4	4	test/shift_detector_test.dart
+9	9	test/trail_jumps_test.dart
+0	3	tool/catraca_bloc.txt
+--701c3e023fcb937f87858a7847685b531049652a	1795569087
+
+1	1	lib/diag/bug_report_scope.dart
+11	5	lib/diag/diag_score_watch.dart
+1	1	lib/diag/diag_screens.dart
+1	1	lib/practice/practice_controller.dart
+1	1	lib/settings/settings_cubit.dart
+10	7	lib/ui/score_paging.dart
+94	35	packages/zywny_audio/lib/score_audio_scheduler.dart
+4	3	packages/zywny_diag/lib/diag_log.dart
+1	0	score_bridge/lib/score_bridge.dart
+219	0	score_bridge/lib/src/score_page_cubit.dart
+98	221	score_bridge/lib/src/score_page_view.dart
+119	40	score_bridge/lib/src/score_player.dart
+265	121	score_bridge/lib/src/score_view.dart
+1	1	score_bridge/test/expansion_test.dart
+3	8	score_bridge/test/hide_paint_test.dart
+3	3	score_bridge/test/highlight_color_of_test.dart
+1	1	score_bridge/test/overlay_test.dart
+3	3	score_bridge/test/paginas_alternativas_test.dart
+1	1	score_bridge/test/repeticoes_test.dart
+5	5	score_bridge/test/score_cubit_test.dart
+21	0	score_bridge/test/score_curtain_cubit_test.dart
+49	0	score_bridge/test/score_page_cubit_test.dart
+7	13	score_bridge/test/score_page_view_test.dart
+14	14	score_bridge/test/score_player_alternates_test.dart
+56	0	score_bridge/test/score_player_cubit_test.dart
+2	2	score_bridge/test/score_player_cue_fade_test.dart
+5	5	score_bridge/test/score_player_seek_before_view_test.dart
+1	1	score_bridge/test/score_player_seek_test.dart
+41	41	score_bridge/test/score_player_test.dart
+2	2	score_bridge/test/score_player_ties_test.dart
+16	16	score_bridge/test/score_player_wait_turn_test.dart
+1	1	score_bridge/test/score_timeline_jump_curtain_test.dart
+2	2	score_bridge/test/score_trace_test.dart
+7	5	score_bridge/test/score_view_blur_test.dart
+90	0	score_bridge/test/score_view_cubit_test.dart
+24	14	score_bridge/test/score_view_pageref_test.dart
+48	47	score_bridge/test/score_view_test.dart
+32	3	score_bridge/test/support/render_helpers.dart
+2	1	score_bridge/tool/a02c_evidence.dart
+11	11	score_bridge/tool/generate_examples.dart
+2	2	test/diag_log_test.dart
+76	0	test/score_audio_scheduler_test.dart
+2	2	test/score_paging_test.dart
+5	5	test/score_player_cancel_turn_test.dart
+1	1	test/trail_jumps_test.dart
+1	1	tool/catraca_bloc.sh
+1	5	tool/catraca_bloc.txt
+--d43e5d35537638d72c676c38cfc92b25d0876f7d	1795565229
+
+5	5	lib/practice/practice_controller.dart
+1	1	score_bridge/lib/score_bridge.dart
+25	10	score_bridge/lib/src/band.dart
+38	14	score_bridge/lib/src/ghost_layer.dart
+1	1	score_bridge/lib/src/hide.dart
+1	1	score_bridge/lib/src/highlight_engine.dart
+52	34	score_bridge/lib/src/{score_controller.dart => score_cubit.dart}
+35	18	score_bridge/lib/src/score_page_view.dart
+3	3	score_bridge/lib/src/score_player.dart
+5	5	score_bridge/lib/src/score_view.dart
+40	17	score_bridge/lib/src/stand_in_layer.dart
+1	0	score_bridge/pubspec.yaml
+8	6	score_bridge/test/band_test.dart
+3	3	score_bridge/test/expansion_test.dart
+72	0	score_bridge/test/ghost_cubit_test.dart
+12	12	score_bridge/test/ghost_layer_test.dart
+16	9	score_bridge/test/hide_controller_test.dart
+29	28	score_bridge/test/hide_measure_paint_test.dart
+38	38	score_bridge/test/hide_paint_test.dart
+6	6	score_bridge/test/highlight_color_of_test.dart
+2	2	score_bridge/test/paginas_alternativas_test.dart
+4	4	score_bridge/test/repeticoes_test.dart
+62	0	score_bridge/test/score_band_cubit_test.dart
+114	57	score_bridge/test/{score_controller_test.dart => score_cubit_test.dart}
+2	2	score_bridge/test/score_page_view_test.dart
+11	11	score_bridge/test/score_player_alternates_test.dart
+4	4	score_bridge/test/score_player_cue_fade_test.dart
+4	4	score_bridge/test/score_player_seek_before_view_test.dart
+3	3	score_bridge/test/score_player_seek_test.dart
+42	42	score_bridge/test/score_player_test.dart
+4	4	score_bridge/test/score_player_ties_test.dart
+2	2	score_bridge/test/score_player_wait_turn_test.dart
+3	3	score_bridge/test/score_timeline_jump_curtain_test.dart
+2	2	score_bridge/test/score_trace_test.dart
+2	2	score_bridge/test/score_view_blur_test.dart
+3	3	score_bridge/test/score_view_pageref_test.dart
+3	3	score_bridge/test/score_view_test.dart
+62	0	score_bridge/test/stand_in_cubit_test.dart
+17	16	score_bridge/test/stand_in_layer_test.dart
+9	1	score_bridge/test/support/render_helpers.dart
+2	2	score_bridge/tool/a02c_evidence.dart
+10	10	score_bridge/tool/generate_examples.dart
+8	8	test/alturas_no_app_test.dart
+4	4	test/practice_capture_test.dart
+3	3	test/practice_chord_spans_test.dart
+44	44	test/practice_controller_test.dart
+1	1	test/practice_hold_controller_test.dart
+3	3	test/practice_rewind_test.dart
+5	5	test/revisao_imagem_manual_test.dart
+2	2	test/score_player_cancel_turn_test.dart
+3	3	test/shift_detector_test.dart
+7	7	test/trail_jumps_test.dart
+1	5	tool/catraca_bloc.txt
+--c08acb21bc6f15374fb9226dab31b66019976f42	1795562264
+
+11	6	lib/app/general_settings_panel.dart
+16	22	lib/midi/midi_device_picker.dart
+29	27	lib/midi/midi_monitor_panel.dart
+1	1	lib/practice/input_latency.dart
+3	3	lib/practice/transpose_check.dart
+105	53	packages/zywny_midi/lib/midi_device_manager.dart
+27	10	packages/zywny_midi/lib/midi_input_service.dart
+1	1	packages/zywny_midi/lib/midi_monitor.dart
+1	0	packages/zywny_midi/pubspec.yaml
+80	0	packages/zywny_midi/test/held_keys_cubit_test.dart
+19	19	packages/zywny_midi/test/midi_device_manager_test.dart
+13	13	packages/zywny_midi/test/midi_device_manager_web_test.dart
+56	0	packages/zywny_midi/test/midi_device_state_test.dart
+22	7	packages/zywny_midi/test/midi_input_service_test.dart
+3	3	test/alturas_no_app_test.dart
+1	1	test/app/general_settings_cubit_test.dart
+1	1	test/bug_report_settings_test.dart
+1	1	test/general_settings_trail_test.dart
+2	2	test/latency_meter_screen_test.dart
+3	4	test/midi/midi_monitor_panel_test.dart
+3	3	test/midi_picker_test.dart
+3	3	test/practice_controller_test.dart
+1	1	test/settings_vocabulary_test.dart
+3	3	test/shift_detector_test.dart
+3	3	test/support/practice_fakes.dart
+3	3	test/trail_jumps_test.dart
+1	6	tool/catraca_bloc.txt
+--184a27ec3d0d07452e98456a27fb2cfaa0641f03	1795552345
+
+47	46	lib/diag/bug_report_page.dart
+33	27	lib/diag/bug_report_scope.dart
+19	26	lib/practice/transpose_check.dart
+15	9	lib/render/score_size_log.dart
+123	87	lib/settings/settings_cubit.dart
+272	118	lib/settings/settings_state.dart
+21	0	packages/zywny_auth/test/fake_auth_store_test.dart
+113	91	packages/zywny_bloc/test/bloc_repaint_test.dart
+19	70	test/render/score_size_cubit_test.dart
+23	12	test/settings/settings_cubit_test.dart
+--957dd3ea2aad1b88ea18d0b090c0fc49387aba00	1795548581
+
+2	2	lib/app/general_settings_panel.dart
+11	10	lib/app/libraries_section.dart
+3	2	lib/auth/account_settings_section.dart
+15	9	lib/auth/auth_gate_cubit.dart
+15	9	lib/auth/sign_in_cubit.dart
+0	332	lib/trail/trail_controller.dart
+421	0	lib/trail/trail_cubit.dart
+0	168	lib/trail/trail_progress.dart
+227	0	lib/trail/trail_progress_cubit.dart
+2	2	lib/trail/trail_widgets.dart
+12	12	packages/zywny_auth/lib/auth_store.dart
+6	6	packages/zywny_auth/lib/fake_auth_store.dart
+12	12	packages/zywny_auth/lib/firebase_rest_auth_store.dart
+14	14	packages/zywny_auth/lib/firebase_sdk_auth_store.dart
+2	0	packages/zywny_auth/pubspec.yaml
+61	10	packages/zywny_auth/test/fake_auth_store_test.dart
+17	17	packages/zywny_auth/test/firebase_rest_auth_store_test.dart
+1	1	packages/zywny_library/lib/library_blob_store.dart
+86	57	packages/zywny_library/lib/{library_store.dart => library_cubit.dart}
+6	6	packages/zywny_library/lib/library_installer.dart
+1	1	packages/zywny_library/lib/library_sort.dart
+91	61	packages/zywny_library/lib/piece_progress.dart
+4	4	test/auth/auth_gate_cubit_test.dart
+2	2	test/auth/sign_in_cubit_test.dart
+13	9	test/legacy_migration_test.dart
+135	35	test/{library_store_test.dart => library_cubit_test.dart}
+14	13	test/piece_keys_test.dart
+94	0	test/piece_progress_cubit_test.dart
+80	14	test/{trail_controller_test.dart => trail_cubit_test.dart}
+8	6	test/trail_drawer_test.dart
+4	3	test/trail_plan_test.dart
+149	0	test/trail_progress_cubit_test.dart
+6	5	test/trail_reinforcement_test.dart
+1	9	tool/catraca_bloc.txt
+--c5841483c4ed9cf44bc110c965722c7f4af82b5c	1795545337
+
+1	1	lib/app/general_settings_cubit.dart
+61	57	lib/app/general_settings_panel.dart
+1	1	lib/app/layout_panel.dart
+1	1	lib/practice/input_latency.dart
+3	3	lib/practice/practice_colors.dart
+1	1	lib/practice/practice_mode.dart
+1	1	lib/practice/transpose_check.dart
+1	1	lib/render/layout_options.dart
+0	707	lib/settings/app_settings.dart
+4	4	lib/settings/effective_transposition.dart
+4	4	lib/settings/piece_settings.dart
+547	0	lib/settings/settings_cubit.dart
+328	0	lib/settings/settings_state.dart
+12	12	test/alturas_no_app_test.dart
+2	2	test/bug_report_settings_test.dart
+9	9	test/chord_notation_setting_test.dart
+3	3	test/effective_transposition_test.dart
+2	2	test/general_settings_trail_test.dart
+2	2	test/latency_meter_screen_test.dart
+1	1	test/practice/transpose_check_cubit_test.dart
+12	12	test/repeat_notice_setting_test.dart
+226	0	test/settings/settings_cubit_test.dart
+2	2	test/settings_vocabulary_test.dart
+7	7	test/student_part_color_setting_test.dart
+8	8	test/trail_plan_test.dart
+6	6	test/transpose_check_test.dart
+0	1	tool/catraca_bloc.txt
+--5a29e4965c05cc00f5dd9d42aba2ad2f1372faf7	1795543268
+
+114	0	lib/app/general_settings_cubit.dart
+97	126	lib/app/general_settings_panel.dart
+151	0	lib/audio/sound_engine_debug_cubit.dart
+60	120	lib/audio/sound_engine_debug_panel_native.dart
+57	61	lib/midi/midi_device_picker.dart
+48	0	lib/midi/midi_monitor_cubit.dart
+50	64	lib/midi/midi_monitor_panel.dart
+39	0	lib/midi/midi_picker_cubit.dart
+75	23	lib/practice/count_in_overlay.dart
+56	19	lib/practice/latency_meter_runner.dart
+111	72	lib/practice/latency_meter_screen.dart
+198	99	lib/practice/practice_tools.dart
+106	78	lib/practice/shift_banner.dart
+328	200	lib/practice/transpose_check.dart
+61	63	lib/settings/color_picker.dart
+77	0	lib/settings/color_picker_cubit.dart
+205	0	test/app/general_settings_cubit_test.dart
+235	0	test/audio/sound_engine_debug_cubit_test.dart
+17	0	test/color_picker_test.dart
+6	1	test/count_in_overlay_test.dart
+106	0	test/midi/midi_monitor_cubit_test.dart
+112	0	test/midi/midi_monitor_panel_test.dart
+88	0	test/midi/midi_picker_cubit_test.dart
+54	0	test/practice/calibration_cubit_test.dart
+47	0	test/practice/count_in_cubit_test.dart
+59	0	test/practice/latency_meter_cubit_test.dart
+84	0	test/practice/latency_meter_screen_cubit_test.dart
+78	0	test/practice/loop_sheet_cubit_test.dart
+28	0	test/practice/practice_summary_cubit_test.dart
+130	0	test/practice/shift_banner_cubit_test.dart
+184	0	test/practice/transpose_check_cubit_test.dart
+103	0	test/settings/color_picker_cubit_test.dart
+20	17	tool/catraca_bloc.sh
+33	31	tool/catraca_bloc.txt
+--d13ffa3e6aa6ce22c96dfb234b3bba067c73d1b7	1795541018
+
+61	147	lib/auth/auth_gate.dart
+37	0	lib/auth/auth_gate_cubit.dart
+73	0	lib/auth/nickname_cubit.dart
+66	0	lib/auth/reconnect_cubit.dart
+70	0	lib/auth/sign_in_cubit.dart
+52	73	lib/auth/sign_in_screen.dart
+51	149	lib/diag/audio_recording_corner.dart
+171	0	lib/diag/audio_recording_cubit.dart
+55	0	lib/diag/bug_report_flow_cubit.dart
+101	0	lib/diag/bug_report_form_cubit.dart
+128	125	lib/diag/bug_report_page.dart
+66	59	lib/diag/bug_report_scope.dart
+84	0	test/auth/auth_gate_cubit_test.dart
+158	0	test/auth/nickname_cubit_test.dart
+118	0	test/auth/reconnect_cubit_test.dart
+156	0	test/auth/sign_in_cubit_test.dart
+110	0	test/diag/audio_recording_cubit_test.dart
+77	0	test/diag/bug_report_flow_cubit_test.dart
+132	0	test/diag/bug_report_form_cubit_test.dart
+2	5	tool/catraca_bloc.txt
+--af55a96b1891a90149d37dbe850455c51ed8ad91	1795539304
+
+43	0	lib/app/splash_cubit.dart
+22	40	lib/app/splash_screen.dart
+92	61	lib/diag/diag_screens.dart
+52	28	lib/render/score_size_log.dart
+62	0	test/app/splash_cubit_test.dart
+83	0	test/diag/diag_scope_test.dart
+62	0	test/diag/diag_screen_cubit_test.dart
+80	0	test/diag/diag_session_cubit_test.dart
+207	0	test/render/score_size_cubit_test.dart
+20	4	tool/catraca_bloc.sh
+5	14	tool/catraca_bloc.txt
+--d0e888bc78076c0f2b5c060e58f0224329fdc5eb	1795537572
+
+34	0	lib/about/about_cubit.dart
+21	18	lib/about/about_screen.dart
+2	0	packages/zywny_audio/pubspec.yaml
+2	0	packages/zywny_auth/pubspec.yaml
+31	0	packages/zywny_bloc/README.md
+4	0	packages/zywny_bloc/analysis_options.yaml
+65	0	packages/zywny_bloc/lib/src/bloc_repaint.dart
+8	0	packages/zywny_bloc/lib/zywny_bloc.dart
+23	0	packages/zywny_bloc/pubspec.yaml
+138	0	packages/zywny_bloc/test/bloc_repaint_test.dart
+2	0	packages/zywny_diag/pubspec.yaml
+2	0	packages/zywny_library/pubspec.yaml
+2	0	packages/zywny_midi/pubspec.yaml
+64	0	pubspec.lock
+4	0	pubspec.yaml
+3	0	score_bridge/pubspec.yaml
+57	0	test/about/about_cubit_test.dart
+166	0	tool/catraca_bloc.sh
+43	0	tool/catraca_bloc.txt
+--d2a1f901648a44929869253b809688274ec9c072	1795048613
+
+193	2	lib/practice/practice_controller.dart
+78	17	lib/practice/practice_session.dart
+74	0	lib/practice/repeat_ladder.dart
+4	1	lib/settings/effective_transposition.dart
+3	1	test/memo_rest_color_test.dart
+16	12	test/piece_version_test.dart
+25	22	test/practice_hold_controller_test.dart
+218	1	test/practice_rewind_test.dart
+3	1	test/practice_session_fioritura_test.dart
+24	16	test/practice_session_passages_test.dart
+11	7	test/score_paging_test.dart
+2	1	test/study_mode_test.dart
+--fc4013d648279804bcba0062791fe23d56e7f632	1795005343
+
+14	9	lib/ui/phone_chrome.dart
+--9e541bedd766cfe6f4e31c45aa580237d27cce28	1794959351
+
+29	0	lib/practice/chord_demand.dart
+35	4	lib/practice/practice_controller.dart
+362	21	lib/practice/practice_session.dart
+1106	0	test/practice_chord_spans_test.dart
+--8fe3dc2dba51b41b5345b0db2669c0dfbf92813f	1794934791
+
+20	2	lib/practice/practice_controller.dart
+47	8	packages/zywny_audio/lib/metronome.dart
+30	6	score_bridge/lib/src/band.dart
+14	0	score_bridge/test/band_test.dart
+--117a3d9d176a5a8ba03f59ba483455d26f9e01fd	1794914110
+
+3	0	lib/practice/practice_controller.dart
+8	1	packages/zywny_audio/lib/score_audio_scheduler.dart
+8	1	test/practice_rewind_test.dart
+--cc8a29525b4b2b63dec16710e3c0f416d27beadd	1794884673
+
+34	2	lib/practice/practice_controller.dart
+3	0	lib/practice/practice_session.dart
+41	0	test/practice_rewind_test.dart
+--e325ab2dcc7600a9289a913cb4bdab362b873cf2	1794871573
+
+10	6	lib/practice/practice_controller.dart
+22	6	lib/practice/practice_session.dart
+50	22	test/practice_hold_controller_test.dart
+36	0	test/practice_session_hold_test.dart
+--8e36de3a030251d9e8d4090da70ecaa3387b21cf	1794695639
+
+57	15	lib/diag/bug_report_scope.dart
+43	0	test/bug_report_test.dart
+--42ccece09f812b49c113bbb0f17020a01ff745d6	1794694230
+
+115	14	lib/diag/bug_report_page.dart
+67	18	lib/diag/bug_report_scope.dart
+64	0	lib/diag/bug_report_sender.dart
+106	0	test/bug_report_test.dart
+--0bd2dd7badc98090172e11be67901f88c5f65fc9	1794675455
+
+6	0	lib/practice/practice_colors.dart
+18	9	score_bridge/lib/src/band.dart
+23	0	score_bridge/test/band_test.dart
+--fad1df1828f8c8e8fe1fca76c91e0231095c68b1	1794666323
+
+7	0	lib/app/general_settings_panel.dart
+5	0	lib/practice/practice_colors.dart
+21	1	lib/settings/app_settings.dart
+31	0	test/student_part_color_setting_test.dart
+--e143f81eec3576306a11a0e98c8f7a88883cc457	1794662261
+
+129	8	lib/practice/practice_controller.dart
+145	5	lib/practice/practice_session.dart
+14	1	packages/zywny_course_format/lib/course_model.dart
+20	12	packages/zywny_course_format/lib/mark_parser.dart
+8	2	packages/zywny_course_format/lib/vocabulary.dart
+58	0	packages/zywny_course_format/test/course_reader_test.dart
+27	0	packages/zywny_course_format/test/play_pattern_reader_test.dart
+2	17	score_bridge/lib/src/ghost.dart
+66	11	score_bridge/lib/src/hit_test.dart
+10	1	score_bridge/lib/src/model.dart
+6	1	score_bridge/lib/src/parser.dart
+23	0	score_bridge/lib/src/scene_walk.dart
+124	0	score_bridge/test/notehead_rect_test.dart
+309	0	test/practice_hold_controller_test.dart
+183	0	test/practice_session_hold_test.dart
+--46b3515a4889cdf5aef9deda13094e3314d3204c	1794608469
+
+14	1	lib/practice/practice_controller.dart
+--d4d6f68db02a422dbfcd7b6ec0774d9cb7442c11	1794597836
+
+3	0	lib/practice/practice_controller.dart
+65	1	test/practice_rewind_test.dart
+36	0	test/repeat_notice_setting_test.dart
+--971e2f93b5f0eaf9bf779b081dc9882dbf0506a8	1794595456
+
+20	0	lib/app/general_settings_panel.dart
+18	5	lib/practice/practice_controller.dart
+17	0	lib/practice/practice_session.dart
+28	0	lib/settings/app_settings.dart
+17	0	test/practice_session_realtime_test.dart
+--520248cebffcad73f5f16c4dc4213364b0190d0a	1794583534
+
+359	78	lib/practice/practice_controller.dart
+176	0	lib/practice/repeat_ladder.dart
+325	150	test/practice_rewind_test.dart
+155	0	test/repeat_ladder_test.dart
+--8e395644a28cef37e42210bfb317a6373294fb88	1794578864
+
+93	78	lib/about/about_screen.dart
+355	277	lib/app/general_settings_panel.dart
+175	159	lib/app/layout_panel.dart
+30	29	lib/auth/account_settings_section.dart
+43	32	lib/auth/auth_gate.dart
+41	42	lib/diag/audio_recording_corner.dart
+20	5	lib/diag/audio_recording_help.dart
+59	54	lib/diag/bug_report_page.dart
+126	107	lib/midi/midi_device_picker.dart
+98	82	lib/midi/midi_monitor_panel.dart
+66	39	lib/midi/piano_keyboard.dart
+34	30	lib/practice/latency_meter_screen.dart
+55	36	lib/practice/meters.dart
+103	73	lib/practice/practice_controller.dart
+48	36	lib/practice/practice_session.dart
+246	178	lib/practice/practice_tools.dart
+25	12	lib/practice/shift_detector.dart
+233	168	lib/practice/transpose_check.dart
+7	9	lib/render/score_size_log.dart
+27	17	lib/render/verovio_render.dart
+138	70	lib/settings/app_settings.dart
+91	86	lib/settings/color_picker.dart
+16	11	lib/settings/effective_transposition.dart
+27	15	lib/trail/reinforcement.dart
+68	52	lib/trail/trail_path.dart
+80	52	lib/trail/trail_plan.dart
+229	173	lib/trail/trail_widgets.dart
+118	101	lib/ui/phone_chrome.dart
+37	32	lib/ui/side_panel.dart
+58	51	lib/ui/theme.dart
+61	41	packages/zywny_audio/lib/metronome.dart
+172	101	packages/zywny_audio/lib/performance_track.dart
+142	86	packages/zywny_audio/lib/score_audio_scheduler.dart
+210	187	packages/zywny_audio/test/performance_track_test.dart
+2	19	packages/zywny_auth/lib/firebase_rest_auth_store.dart
+14	20	packages/zywny_auth/lib/firebase_sdk_auth_store.dart
+22	0	packages/zywny_auth/lib/renew_failure.dart
+65	55	packages/zywny_auth/test/firebase_config_test.dart
+264	251	packages/zywny_auth/test/firebase_rest_auth_store_test.dart
+141	127	packages/zywny_auth/test/loopback_oauth_test.dart
+210	144	packages/zywny_course_format/lib/course_reader.dart
+565	437	packages/zywny_course_format/lib/field_reader.dart
+113	77	packages/zywny_course_format/lib/lesson_scanner.dart
+1994	1361	packages/zywny_course_format/lib/mark_parser.dart
+783	706	packages/zywny_course_format/test/course_reader_test.dart
+137	117	packages/zywny_course_format/test/echo_reader_test.dart
+174	140	packages/zywny_course_format/test/follow_form_reader_test.dart
+117	94	packages/zywny_course_format/test/harmonize_reader_test.dart
+111	95	packages/zywny_course_format/test/listen_groove_reader_test.dart
+76	61	packages/zywny_course_format/test/play_chart_backing_reader_test.dart
+128	113	packages/zywny_course_format/test/play_chart_reader_test.dart
+214	189	packages/zywny_course_format/test/play_chord_reader_test.dart
+118	95	packages/zywny_course_format/test/play_lead_sheet_reader_test.dart
+145	124	packages/zywny_course_format/test/play_pattern_reader_test.dart
+154	139	packages/zywny_course_format/test/repertorio_reader_test.dart
+275	236	packages/zywny_course_format/test/rhythm_reader_test.dart
+167	156	packages/zywny_course_format/test/student_reader_test.dart
+129	106	packages/zywny_course_format/test/target_notes_reader_test.dart
+124	117	packages/zywny_course_format/test/theory_quiz_reader_test.dart
+7	2	packages/zywny_library/lib/library_envelope.dart
+107	66	packages/zywny_library/lib/library_installer.dart
+113	63	packages/zywny_library/lib/library_package.dart
+2	1	packages/zywny_library/lib/piece.dart
+1	2	packages/zywny_library/test/library_blob_store_web_test.dart
+87	84	packages/zywny_library/test/library_envelope_test.dart
+239	232	packages/zywny_library/test/library_package_test.dart
+19	29	packages/zywny_midi/lib/midi_input_service.dart
+156	151	packages/zywny_midi/test/midi_device_manager_test.dart
+31	28	packages/zywny_midi/test/midi_device_manager_web_test.dart
+82	85	packages/zywny_midi/test/midi_input_service_test.dart
+165	151	packages/zywny_midi/test/midi_out_sound_engine_test.dart
+56	35	packages/zywny_music/lib/chord.dart
+12	3	packages/zywny_music/lib/chord_sequence.dart
+26	18	packages/zywny_music/lib/chord_voicing.dart
+54	38	packages/zywny_music/lib/lead_sheet.dart
+106	72	packages/zywny_music/lib/melody_xml.dart
+25	4	packages/zywny_music/lib/rhythm_grooves.dart
+1	2	packages/zywny_music/lib/tone_choices.dart
+21	16	packages/zywny_music/lib/transposition.dart
+7	5	packages/zywny_music/test/backing_styles_test.dart
+115	92	packages/zywny_music/test/chord_chart_test.dart
+9	5	packages/zywny_music/test/chord_degree_test.dart
+19	21	packages/zywny_music/test/chord_sequence_test.dart
+67	52	packages/zywny_music/test/chord_test.dart
+53	46	packages/zywny_music/test/chord_voicing_test.dart
+70	59	packages/zywny_music/test/comping_patterns_test.dart
+80	64	packages/zywny_music/test/fingering_test.dart
+63	54	packages/zywny_music/test/lead_sheet_test.dart
+71	65	packages/zywny_music/test/melody_xml_test.dart
+120	105	packages/zywny_music/test/note_names_test.dart
+143	115	packages/zywny_music/test/pitch_frame_test.dart
+22	14	packages/zywny_music/test/progressions_test.dart
+192	192	packages/zywny_music/test/rhythm_grooves_test.dart
+188	189	packages/zywny_music/test/scale_test.dart
+386	334	packages/zywny_music/test/transposition_test.dart
+8	17	test/effective_transposition_test.dart
+12	8	test/measure_text_test.dart
+1	3	test/practice_session_fioritura_test.dart
+6	10	test/practice_session_passages_test.dart
+7	5	test/shift_detector_test.dart
+12	8	test/side_panel_test.dart
+1	2	test/support/library_fixtures.dart
+1	1	test/trail_controller_test.dart
+1	1	test/trail_drawer_test.dart
+1	1	test/trail_jumps_test.dart
+9	5	test/trail_plan_test.dart
+21	15	test/trail_widgets_test.dart
+29	23	test/transpose_check_test.dart
+--d10b6010302f42f0c7b7f6c2d7b065f8eef34ff7	1794571564
+
+3	0	lib/practice/measure_rewind.dart
+114	25	lib/practice/practice_controller.dart
+6	0	lib/practice/practice_session.dart
+21	2	packages/zywny_audio/lib/score_audio_scheduler.dart
+162	3	test/practice_rewind_test.dart
+19	0	test/practice_session_realtime_test.dart
+61	0	test/score_audio_scheduler_test.dart
+9	1	test/support/practice_fakes.dart
+--8f7cc862f91fa15709c90a65565d2609e5dfbd5f	1794543374
+
+33	0	lib/practice/measure_rewind.dart
+152	12	lib/practice/practice_controller.dart
+24	0	lib/practice/stage_result.dart
+398	0	test/practice_rewind_test.dart
+23	0	test/stage_result_test.dart
+--a1f0967d0ede5d88e24d8100d2e81fe48f77064a	1794524921
+
+11	2	score_bridge/lib/src/score_player.dart
+22	0	score_bridge/test/score_player_seek_test.dart
+--6e103e66cec2abf29904a435c7f37751dfc8e269	1794482588
+
+8	2	lib/practice/practice_session.dart
+19	0	test/practice_session_wait_test.dart
+--e342e1fc5da0d661a90df178ff196b2cad4aca73	1794448403
+
+9	0	analysis_options.yaml
+80	0	pubspec.lock
+1	0	pubspec.yaml
+--bbe3f1612dc7c4b96b6b7fa59ae4f97030ae98d3	1794446879
+
+6	1645	packages/zywny_course_format/lib/course_model.dart
+136	0	packages/zywny_course_format/lib/course_model_basics.dart
+364	0	packages/zywny_course_format/lib/course_model_chords.dart
+448	0	packages/zywny_course_format/lib/course_model_echo.dart
+478	0	packages/zywny_course_format/lib/course_model_melody.dart
+224	0	packages/zywny_course_format/lib/course_model_score.dart
+--50b34df7949f2eea1d394327e849e4e6832c1150	1794437303
+
+2	0	test/practice_controller_test.dart
+--2d3048a8f3f7e0c9eedae09873795f7bb38ff46c	1794394590
+
+1	1	lib/practice/practice_mode.dart
+2	0	test/revisao_imagem_manual_test.dart
+--1bc655cbd01fc16d11c18dd0115aa2e96f1033f8	1794366432
+
+34	2	score_bridge/lib/src/band.dart
+22	0	score_bridge/test/band_test.dart
+--ec595d9f4465b8dff55b597fb6fedc152f1defd8	1794364699
+
+6	2	score_bridge/lib/src/score_player.dart
+62	0	score_bridge/test/score_player_seek_before_view_test.dart
+--de4dd987be02518c911629cb4ca673d6b2cbdb38	1794361767
+
+5	0	lib/practice/practice_controller.dart
+5	0	lib/practice/stage_result.dart
+15	0	packages/zywny_audio/lib/performance_track.dart
+29	0	packages/zywny_audio/test/performance_track_test.dart
+10	0	test/stage_result_test.dart
+--af8c4846202010da522457ccc02b19f8651f2c4e	1794340497
+
+3	0	lib/render/verovio_cores_io.dart
+1	0	lib/render/verovio_cores_stub.dart
+78	0	lib/render/verovio_gate.dart
+18	28	lib/render/verovio_render.dart
+78	0	test/verovio_gate_test.dart
+--a7d2f57ba896d63ee2e1a2d736bb588693d54cba	1794311307
+
+4	6	lib/app/libraries_section.dart
+--947adf216e7c066b4d31b407d99741a3d93783d9	1794310051
+
+11	0	score_bridge/lib/src/score_player.dart
+23	0	score_bridge/lib/src/score_view.dart
+56	0	score_bridge/test/score_player_seek_before_view_test.dart
+--ffdf0eaec9b549490bfbf357fb0f5cc7f8997c9f	1794309250
+
+2	0	lib/auth/account_settings_section.dart
+3	0	lib/midi/midi_device_picker.dart
+1	0	lib/practice/practice_tools.dart
+22	0	test/midi_picker_test.dart
+--72290caf6e07559e33b01684a22eb97006620d76	1794261910
+
+6	1	lib/render/score_music_reader_web.dart
+16	2	lib/render/verovio_render.dart
+4	3	packages/zywny_course_format/lib/vocabulary.dart
+--72d8ff0ec6e175333e8e4660135a171c7ab0dc7d	1794220854
+
+100	42	score_bridge/lib/src/band.dart
+94	12	score_bridge/test/band_test.dart
+--69f9417802f8bfdb3205c737b17cae00a1efde37	1794178473
+
+74	5	lib/render/score_music_reader_web.dart
+--b2178de3e09992498b86ae08d6ac2d385515dec2	1794178180
+
+11	0	packages/zywny_course_format/lib/course_model.dart
+68	0	packages/zywny_course_format/lib/mark_parser.dart
+9	1	packages/zywny_course_format/lib/vocabulary.dart
+231	0	packages/zywny_course_format/test/student_reader_test.dart
+--399a22ab3b05abb80b4ad8955aba0c148c2644b3	1794175854
+
+1	0	score_bridge/lib/score_bridge.dart
+224	0	score_bridge/lib/src/band.dart
+42	3	score_bridge/lib/src/score_page_view.dart
+6	0	score_bridge/lib/src/score_view.dart
+170	0	score_bridge/test/band_test.dart
+--7419ac1dfe8f70a1f54cbf5cbe4eeb38970b76c8	1794175313
+
+13	0	lib/render/music_snapshot_result.dart
+26	0	lib/render/score_music_reader.dart
+40	0	lib/render/score_music_reader_native.dart
+18	0	lib/render/score_music_reader_web.dart
+107	0	lib/render/verovio_render.dart
+180	0	test/score_music_reader_test.dart
+22	0	test/support/render_helper.dart
+--bc9e60b2c10551c58f6e12e3ac203563d1d46be5	1793993644
+
+32	6	packages/zywny_audio/lib/performance_track.dart
+85	0	packages/zywny_audio/test/performance_track_test.dart
+--7f8b4b7ad9c782a9c35dc8498de135a4f5da8ce3	1793966157
+
+15	2	lib/practice/practice_controller.dart
+22	4	score_bridge/lib/src/score_player.dart
+58	0	score_bridge/test/score_player_cue_fade_test.dart
+--fb33edf271951880f271ee8a68ba121b2f489b33	1793903349
+
+21	1	lib/diag/audio_recording_corner.dart
+3	1	lib/diag/audio_recording_help.dart
+5	1	lib/diag/bug_report_scope.dart
+5	5	packages/zywny_diag/lib/diag_log.dart
+71	9	test/audio_recording_corner_test.dart
+68	0	test/bug_report_test.dart
+2	2	test/diag_log_test.dart
+--f7b19412be8a5a5aeeb8f66d03fbc7e327052243	1793882579
+
+6	0	lib/app/general_settings_panel.dart
+1	1	lib/diag/audio_recording_corner.dart
+188	0	lib/diag/audio_recording_help.dart
+55	8	lib/diag/audio_recording_native.dart
+11	2	lib/diag/audio_recording_service.dart
+7	0	lib/diag/audio_recording_stub.dart
+8	0	pubspec.lock
+1	0	pubspec.yaml
+1	1	test/audio_recording_corner_test.dart
+40	0	test/audio_recording_help_test.dart
+15	0	test/bug_report_settings_test.dart
+--f48d9f96f1f132a524fd496183cccaeff71294cd	1793879799
+
+30	4	score_bridge/lib/src/highlight_engine.dart
+30	16	score_bridge/lib/src/score_controller.dart
+3	1	score_bridge/lib/src/score_player.dart
+39	0	score_bridge/test/highlight_color_of_test.dart
+43	0	score_bridge/test/highlight_engine_test.dart
+--4a97755ad389749c4cd4913419df3d405806999d	1793871524
+
+2	2	score_bridge/lib/score_bridge.dart
+361	56	score_bridge/lib/src/hide.dart
+5	0	score_bridge/lib/src/model.dart
+10	0	score_bridge/lib/src/parser.dart
+92	18	score_bridge/lib/src/score_controller.dart
+94	0	score_bridge/lib/src/stand_in.dart
+73	11	score_bridge/lib/src/stand_in_layer.dart
+257	0	score_bridge/test/hide_measure_paint_test.dart
+96	0	score_bridge/test/hide_measure_test.dart
+--8e7386970f48f6e9d49024f5c928cbc30cc24492	1793848457
+
+7	0	lib/practice/practice_colors.dart
+3	0	score_bridge/lib/score_bridge.dart
+468	0	score_bridge/lib/src/hide.dart
+11	0	score_bridge/lib/src/model.dart
+2	1	score_bridge/lib/src/page_layers.dart
+3	0	score_bridge/lib/src/parser.dart
+199	3	score_bridge/lib/src/score_controller.dart
+69	14	score_bridge/lib/src/score_page_view.dart
+7	0	score_bridge/lib/src/score_view.dart
+16	3	score_bridge/lib/src/segmentation.dart
+203	0	score_bridge/lib/src/stand_in.dart
+297	0	score_bridge/lib/src/stand_in_layer.dart
+155	0	score_bridge/test/hide_controller_test.dart
+433	0	score_bridge/test/hide_paint_test.dart
+80	0	score_bridge/test/hide_test.dart
+308	0	score_bridge/test/stand_in_layer_test.dart
+175	0	score_bridge/test/stand_in_test.dart
+39	0	test/memo_rest_color_test.dart
+--57aedc0d0f2af29382d3064ff0124f2eea30eeff	1793848457
+
+-	-	score_bridge/test/fixtures/sumico/f04-cross-staff.vsb
+-	-	score_bridge/test/fixtures/sumico/f06-mudanca-armadura.vsb
+-	-	score_bridge/test/fixtures/sumico/g11-6-8.vsb
+-	-	score_bridge/test/fixtures/sumico/g11-especiais.vsb
+-	-	score_bridge/test/fixtures/sumico/g11-mao-intercalada.vsb
+-	-	score_bridge/test/fixtures/sumico/g11-melodia-esquerda.vsb
+-	-	score_bridge/test/fixtures/sumico/g11-tercina.vsb
+-	-	score_bridge/test/fixtures/sumico/h010.vsb
+-	-	score_bridge/test/fixtures/sumico/h056.vsb
+-	-	score_bridge/test/fixtures/sumico/r04-casas.vsb
+1107	1	score_bridge/test/fixtures/sumico/vetores.json
+--686b94f03de7e10427b97c1639b77697c3c28e14	1793838163
+
+-	-	score_bridge/test/fixtures/fantasma/f01-clave-no-meio.vsb
+-	-	score_bridge/test/fixtures/fantasma/f02-oitavas.vsb
+-	-	score_bridge/test/fixtures/fantasma/f03-transpositor.vsb
+-	-	score_bridge/test/fixtures/fantasma/f04-cross-staff.vsb
+-	-	score_bridge/test/fixtures/fantasma/f05-armadura-nao-padrao.vsb
+-	-	score_bridge/test/fixtures/fantasma/f06-mudanca-armadura.vsb
+-	-	score_bridge/test/fixtures/fantasma/f07-acidentes.vsb
+-	-	score_bridge/test/fixtures/fantasma/f08-pausas.vsb
+-	-	score_bridge/test/fixtures/fantasma/satie.vsb
+-	-	score_bridge/test/fixtures/sumico/f04-cross-staff.vsb
+-	-	score_bridge/test/fixtures/sumico/h010.vsb
+-	-	score_bridge/test/fixtures/sumico/h056.vsb
+-	-	score_bridge/test/fixtures/sumico/r04-casas.vsb
+572	0	score_bridge/test/fixtures/sumico/vetores.json
+--963492580a420c25f797707062f9f216ce153c3c	1793822260
+
+74	1	packages/zywny_midi/lib/midi_device_manager.dart
+99	3	packages/zywny_midi/test/midi_device_manager_test.dart
+--d62fe11a3a6071d380eed665183338dfb59b5738	1793821451
+
+200	0	lib/diag/audio_recording_corner.dart
+116	0	lib/diag/audio_recording_native.dart
+27	0	lib/diag/audio_recording_service.dart
+14	0	lib/diag/audio_recording_stub.dart
+10	0	lib/diag/bug_report_scope.dart
+101	0	test/audio_recording_corner_test.dart
+--23aca486593d11d7f51c8a29cdf48e45824fe692	1793321269
+
+5	8	lib/practice/hand.dart
+0	29	lib/settings/app_settings.dart
+0	11	packages/zywny_audio/lib/band_staves.dart
+0	19	packages/zywny_audio/lib/performance_track.dart
+14	55	packages/zywny_audio/lib/score_audio_scheduler.dart
+0	200	test/band_track_test.dart
+--cd16f90d7a38ad6947d14a087da5ca733df71e09	1793298705
+
+5	1	packages/zywny_auth/lib/auth_bootstrap.dart
+6	0	packages/zywny_auth/lib/firebase_sdk_auth_store.dart
+--86121b60fdca9ac37b0df4397f715c3d3436d7c5	1793291327
+
+8	5	lib/practice/hand.dart
+29	0	lib/settings/app_settings.dart
+11	0	packages/zywny_audio/lib/band_staves.dart
+19	0	packages/zywny_audio/lib/performance_track.dart
+55	14	packages/zywny_audio/lib/score_audio_scheduler.dart
+200	0	test/band_track_test.dart
+--bd83e180f82400cf92feb8c646ae839659a03afa	1793270797
+
+63	0	lib/app/general_settings_panel.dart
+242	0	lib/practice/latency_meter.dart
+354	0	lib/practice/latency_meter_runner.dart
+324	0	lib/practice/latency_meter_screen.dart
+108	0	lib/practice/mic_capture.dart
+23	0	packages/zywny_midi/lib/midi_device_manager.dart
+64	0	pubspec.lock
+1	0	pubspec.yaml
+157	0	test/latency_meter_screen_test.dart
+174	0	test/latency_meter_test.dart
+181	0	test/support/latency_world.dart
+--8b0f9115e208f5ba891907c32a50982cf26710ee	1793259679
+
+60	1	packages/zywny_course_format/lib/course_model.dart
+15	0	packages/zywny_course_format/lib/field_reader.dart
+55	2	packages/zywny_course_format/lib/mark_parser.dart
+29	1	packages/zywny_course_format/lib/vocabulary.dart
+265	0	packages/zywny_course_format/test/repertorio_reader_test.dart
+--cc9e7ca7ff415f6527853708bc061889f1b56d35	1793254417
+
+79	1	packages/zywny_course_format/lib/course_model.dart
+134	0	packages/zywny_course_format/lib/mark_parser.dart
+56	0	packages/zywny_course_format/lib/vocabulary.dart
+172	0	packages/zywny_course_format/test/theory_quiz_reader_test.dart
+--52c740a96f3d693f40a88512ba4d2dbba18eccbc	1793251200
+
+160	1	packages/zywny_course_format/lib/course_model.dart
+16	0	packages/zywny_course_format/lib/field_reader.dart
+293	0	packages/zywny_course_format/lib/mark_parser.dart
+69	0	packages/zywny_course_format/lib/vocabulary.dart
+466	0	packages/zywny_course_format/test/follow_form_reader_test.dart
+--8ef0d9ae1e916a57b96e0117f71406eb9986adbe	1793249086
+
+145	1	packages/zywny_course_format/lib/course_model.dart
+160	6	packages/zywny_course_format/lib/mark_parser.dart
+34	0	packages/zywny_course_format/lib/vocabulary.dart
+289	0	packages/zywny_course_format/test/target_notes_reader_test.dart
+--27befca395ddcca477bde206fb73c0ec37e92194	1793246779
+
+89	1	packages/zywny_course_format/lib/course_model.dart
+89	0	packages/zywny_course_format/lib/mark_parser.dart
+30	1	packages/zywny_course_format/lib/vocabulary.dart
+238	0	packages/zywny_course_format/test/play_lead_sheet_reader_test.dart
+117	0	packages/zywny_music/lib/lead_sheet.dart
+105	1	packages/zywny_music/lib/melody_xml.dart
+165	0	packages/zywny_music/test/lead_sheet_test.dart
+--872e7b814505a8834e3ed1d5626f70e7e7aa635e	1793243949
+
+96	1	packages/zywny_course_format/lib/course_model.dart
+15	0	packages/zywny_course_format/lib/field_reader.dart
+142	0	packages/zywny_course_format/lib/mark_parser.dart
+43	0	packages/zywny_course_format/lib/vocabulary.dart
+263	0	packages/zywny_course_format/test/harmonize_reader_test.dart
+16	1	packages/zywny_music/lib/chord_chart.dart
+337	0	packages/zywny_music/lib/melody_xml.dart
+116	0	packages/zywny_music/test/melody_xml_test.dart
+--1d70e39137c96628b4242347c21f68120eb0e05d	1793240332
+
+55	1	packages/zywny_course_format/lib/course_model.dart
+94	0	packages/zywny_course_format/lib/mark_parser.dart
+29	0	packages/zywny_course_format/lib/vocabulary.dart
+132	0	packages/zywny_course_format/test/course_reader_test.dart
+--ea43d227eab8de305864a21cfac5c0224d95b209	1793236270
+
+164	1	packages/zywny_course_format/lib/course_model.dart
+15	0	packages/zywny_course_format/lib/field_reader.dart
+171	1	packages/zywny_course_format/lib/mark_parser.dart
+76	0	packages/zywny_course_format/lib/vocabulary.dart
+291	0	packages/zywny_course_format/test/echo_reader_test.dart
+2	1	packages/zywny_course_format/test/rhythm_reader_test.dart
+--618730c8507d65f977077a5cce0d216e22fb36b1	1793233929
+
+70	2	packages/zywny_course_format/lib/course_model.dart
+211	7	packages/zywny_course_format/lib/mark_parser.dart
+16	0	packages/zywny_course_format/lib/vocabulary.dart
+227	0	packages/zywny_course_format/test/listen_groove_reader_test.dart
+537	0	packages/zywny_course_format/test/rhythm_reader_test.dart
+11	1	packages/zywny_music/lib/backing_styles.dart
+353	0	packages/zywny_music/lib/rhythm_grooves.dart
+5	1	packages/zywny_music/test/backing_styles_test.dart
+267	0	packages/zywny_music/test/rhythm_grooves_test.dart
+--71d1a57e8ed0c2a4e33c0cf21aedd8041f668377	1793228768
+
+3	2	lib/practice/practice_session.dart
+7	0	lib/practice/practice_verdict_kind.dart
+138	1	packages/zywny_course_format/lib/course_model.dart
+48	0	packages/zywny_course_format/lib/field_reader.dart
+254	7	packages/zywny_course_format/lib/mark_parser.dart
+81	3	packages/zywny_course_format/lib/vocabulary.dart
+189	0	packages/zywny_course_format/test/play_chart_backing_reader_test.dart
+298	0	packages/zywny_course_format/test/play_chart_reader_test.dart
+267	0	packages/zywny_music/lib/backing_styles.dart
+512	0	packages/zywny_music/lib/comping_patterns.dart
+74	0	packages/zywny_music/test/backing_styles_test.dart
+128	0	packages/zywny_music/test/comping_patterns_test.dart
+--f09bdfef7f780448273ed199563d0022225882dc	1793219834
+
+31	0	packages/zywny_course_format/lib/course_model.dart
+73	0	packages/zywny_course_format/lib/mark_parser.dart
+11	0	packages/zywny_course_format/lib/vocabulary.dart
+124	0	packages/zywny_course_format/test/course_reader_test.dart
+652	0	packages/zywny_music/lib/chord_chart.dart
+242	0	packages/zywny_music/test/chord_chart_test.dart
+--7d9284b37a716b0c80d74543aac17ebcc43d4925	1793217795
+
+37	0	lib/practice/meter_result.dart
+28	52	lib/practice/meters.dart
+4	0	lib/practice/practice_colors.dart
+39	0	packages/zywny_course_format/lib/course_model.dart
+15	0	packages/zywny_course_format/lib/field_reader.dart
+15	3	packages/zywny_course_format/lib/mark_parser.dart
+74	5	packages/zywny_course_format/lib/vocabulary.dart
+140	4	packages/zywny_course_format/test/course_reader_test.dart
+39	0	test/meters_test.dart
+--bc31023baf9c0926193294f2c2d27548419bdc0b	1793215457
+
+64	0	lib/practice/expression_marks.dart
+706	0	lib/practice/meters.dart
+104	0	lib/practice/performance_capture.dart
+69	3	lib/practice/practice_controller.dart
+13	6	lib/practice/practice_report.dart
+21	5	packages/zywny_midi/lib/midi_input_service.dart
+3	3	packages/zywny_midi/lib/midi_monitor.dart
+5	4	packages/zywny_midi/test/midi_input_service_test.dart
+3	2	test/alturas_no_app_test.dart
+596	0	test/meters_test.dart
+74	0	test/performance_capture_test.dart
+149	0	test/practice_capture_test.dart
+3	2	test/practice_controller_test.dart
+3	2	test/shift_detector_test.dart
+8	2	test/support/practice_fakes.dart
+1	1	test/trail_jumps_test.dart
+--0bf72ca0bf0322da9286059d1726446fd5fc3876	1793213226
+
+265	1	packages/zywny_course_format/lib/course_model.dart
+19	0	packages/zywny_course_format/lib/field_reader.dart
+254	1	packages/zywny_course_format/lib/mark_parser.dart
+109	2	packages/zywny_course_format/lib/vocabulary.dart
+160	0	packages/zywny_course_format/test/course_reader_test.dart
+314	0	packages/zywny_course_format/test/play_pattern_reader_test.dart
+82	0	packages/zywny_music/lib/fingering.dart
+181	0	packages/zywny_music/lib/scale.dart
+169	0	packages/zywny_music/test/fingering_test.dart
+221	0	packages/zywny_music/test/scale_test.dart
+--46112fd24184abd0603fc5dc03073568206d9a87	1793203111
+
+73	1	packages/zywny_course_format/lib/course_model.dart
+137	3	packages/zywny_course_format/lib/mark_parser.dart
+37	0	packages/zywny_course_format/lib/vocabulary.dart
+203	0	packages/zywny_course_format/test/course_reader_test.dart
+42	0	packages/zywny_music/lib/chord_degree.dart
+27	0	packages/zywny_music/test/chord_degree_test.dart
+--6e854b40d1757788f31fc38a8c0d5d70c18daaa9	1793197763
+
+27	0	lib/app/general_settings_panel.dart
+18	0	lib/settings/app_settings.dart
+15	0	packages/zywny_course_format/lib/course_model.dart
+13	0	packages/zywny_course_format/lib/course_reader.dart
+22	1	packages/zywny_course_format/lib/mark_parser.dart
+21	1	packages/zywny_course_format/lib/vocabulary.dart
+132	15	packages/zywny_course_format/test/play_chord_reader_test.dart
+37	0	test/chord_notation_setting_test.dart
+--c3c40e5ef70172e7cc5288ca485069aa70f49016	1793193865
+
+145	1	packages/zywny_course_format/lib/course_model.dart
+36	0	packages/zywny_course_format/lib/field_reader.dart
+221	0	packages/zywny_course_format/lib/mark_parser.dart
+105	0	packages/zywny_course_format/lib/vocabulary.dart
+294	0	packages/zywny_course_format/test/play_chord_reader_test.dart
+--ca69ddf4f0d1105e62bde225ab20cf7b8a03f6cd	1793011412
+
+9	0	AGENTS.md
+1	0	CLAUDE.md
+--c238553e653431972b1a480ca5335db50ca29c95	1793010238
+--16eb4bf9e170393f99b4989dc239148ad7ffe13e	1793009940
+
+486	0	packages/zywny_music/lib/chord.dart
+195	0	packages/zywny_music/lib/chord_degree.dart
+74	0	packages/zywny_music/lib/chord_sequence.dart
+367	0	packages/zywny_music/lib/chord_voicing.dart
+201	0	packages/zywny_music/lib/progressions.dart
+76	0	packages/zywny_music/test/chord_degree_test.dart
+108	0	packages/zywny_music/test/chord_sequence_test.dart
+201	0	packages/zywny_music/test/chord_test.dart
+197	0	packages/zywny_music/test/chord_voicing_test.dart
+89	0	packages/zywny_music/test/progressions_test.dart
+--5d8b43d65f599007d724084ef7493217f3325fb0	1792950742
+
+0	237	docs/copiar-memoria-do-zywny.md
+--05d1a9810f69fb99740bb7c71c2c640942941c12	1792764126
+
+23	0	lib/app/general_settings_panel.dart
+102	0	lib/diag/bug_report_builder.dart
+24	0	lib/diag/bug_report_delivery.dart
+81	0	lib/diag/bug_report_delivery_native.dart
+29	0	lib/diag/bug_report_delivery_web.dart
+208	0	lib/diag/bug_report_page.dart
+384	0	lib/diag/bug_report_scope.dart
+44	0	lib/diag/diag_score_watch.dart
+168	0	lib/diag/diag_screens.dart
+50	0	lib/practice/practice_controller.dart
+77	6	lib/practice/practice_session.dart
+56	0	lib/settings/app_settings.dart
+21	1	packages/zywny_audio/lib/performance_track.dart
+50	1	packages/zywny_audio/lib/score_audio_scheduler.dart
+272	33	packages/zywny_diag/lib/diag_log.dart
+124	0	packages/zywny_diag/lib/diag_storage.dart
+24	0	pubspec.lock
+2	0	pubspec.yaml
+1	0	score_bridge/lib/score_bridge.dart
+144	0	score_bridge/lib/src/score_player.dart
+5	1	score_bridge/lib/src/score_timeline.dart
+28	0	score_bridge/lib/src/score_trace.dart
+66	0	score_bridge/lib/src/score_view.dart
+52	0	score_bridge/test/score_timeline_lead_test.dart
+98	0	score_bridge/test/score_trace_test.dart
+83	0	test/bug_report_settings_test.dart
+234	0	test/bug_report_test.dart
+172	0	test/diag_log_test.dart
+173	0	test/practice_session_fioritura_test.dart
+--3e8b657b306a859438838c7436774cc1ee03d3d6	1792749009
+
+10	0	lib/practice/practice_controller.dart
+135	10	lib/practice/practice_session.dart
+96	0	packages/zywny_audio/lib/performance_track.dart
+252	0	test/practice_session_passages_test.dart
+--db05cd03c9901670b98af6ec063511428576fab6	1792749009
+
+7	0	score_bridge/lib/src/score_player.dart
+57	1	score_bridge/lib/src/score_timeline.dart
+83	0	score_bridge/test/score_timeline_lead_test.dart
+--789f7feb2cf5fc0f36b46d9b17281330a12550cd	1792749009
+
+118	83	lib/app/general_settings_panel.dart
+116	0	test/general_settings_trail_test.dart
+--0621b006f38246f0824843cfde49587803f73045	1792749009
+
+3	0	packages/zywny_audio/lib/native_sound_engine.dart
+51	0	packages/zywny_audio/lib/silent_sound_engine.dart
+37	0	packages/zywny_audio/test/silent_sound_engine_test.dart
+--bfae186de86e89577a29f521e4ed82af1d505239	1792712010
+
+16	6	lib/ui/score_paging.dart
+4	2	test/score_paging_test.dart
+--9bef29cdf728c65d2a26c8e6ab21fb0d6742886d	1792711324
+
+80	0	lib/ui/score_paging.dart
+45	0	test/score_paging_test.dart
+--04e5bde13ebf94afb647f91c92a3867fea5c02ff	1792697541
+
+1	1	packages/zywny_course_format/lib/course_model.dart
+3	3	packages/zywny_course_format/lib/mark_parser.dart
+26	1	packages/zywny_course_format/test/course_reader_test.dart
+--989a88ab80d7867e1eb8a8d179cc9ab2989dd932	1792668255
+
+10	0	packages/zywny_midi/lib/midi_device_manager.dart
+25	2	packages/zywny_midi/lib/midi_input_service.dart
+9	0	packages/zywny_midi/test/midi_device_manager_test.dart
+32	0	packages/zywny_midi/test/midi_input_service_test.dart
+--aeda442fc2d4a1e78ee8e4b4bd918cb957e4904b	1792610132
+
+16	12	lib/app/libraries_section.dart
+--825d79bc28326329c3d37b3e986e7bf7915d1b9d	1792607266
+
+4	0	.gitignore
+237	0	docs/copiar-memoria-do-zywny.md
+--b2a514c5dbcc676f5ccd3bead4c9c771823e9eb0	1792607260
+
+92	0	packages/zywny_auth/lib/auth_bootstrap.dart
+134	0	packages/zywny_auth/lib/firebase_config.dart
+5	0	packages/zywny_auth/lib/zywny_auth.dart
+138	0	packages/zywny_auth/test/firebase_config_test.dart
+19	0	tool/firebase.example.json
+111	0	tool/firebase_defines.py
+--863171f22f47de3ccfac72d536b4be7e39ca4a32	1792607244
+
+21	3	native/zywny_audio/src/ffi.rs
+--fa3ef72df5b510de321c252a831cca6d09ed1f10	1792599264
+
+21	6	lib/app/libraries_section.dart
+3	3	packages/zywny_library/lib/library_installer.dart
+--3ddc56fbee9552b9f0485e87b3ddd82936e10641	1792444565
+
+1	1	README.md
+14	0	lib/app/general_settings_panel.dart
+250	0	lib/auth/account_settings_section.dart
+344	0	lib/auth/auth_gate.dart
+305	0	lib/auth/sign_in_screen.dart
+21	0	lib/ui/brand.dart
+4	0	packages/zywny_auth/analysis_options.yaml
+87	0	packages/zywny_auth/lib/auth_state.dart
+50	0	packages/zywny_auth/lib/auth_store.dart
+126	0	packages/zywny_auth/lib/auth_user.dart
+136	0	packages/zywny_auth/lib/fake_auth_store.dart
+292	0	packages/zywny_auth/lib/firebase_rest_auth_store.dart
+247	0	packages/zywny_auth/lib/firebase_sdk_auth_store.dart
+20	0	packages/zywny_auth/lib/id_token.dart
+213	0	packages/zywny_auth/lib/loopback_oauth.dart
+40	0	packages/zywny_auth/lib/session_freshness.dart
+102	0	packages/zywny_auth/lib/session_storage.dart
+113	0	packages/zywny_auth/lib/src/loopback_server_io.dart
+32	0	packages/zywny_auth/lib/src/loopback_server_stub.dart
+15	0	packages/zywny_auth/lib/zywny_auth.dart
+34	0	packages/zywny_auth/pubspec.yaml
+61	0	packages/zywny_auth/test/fake_auth_store_test.dart
+314	0	packages/zywny_auth/test/firebase_rest_auth_store_test.dart
+148	0	packages/zywny_auth/test/loopback_oauth_test.dart
+66	0	packages/zywny_auth/test/support/fake_browser.dart
+104	0	pubspec.lock
+3	0	pubspec.yaml
+--18ceeb3e209b2b6d0af5153360e864324f7decfb	1792344055
+
+3	0	lib/about/about_screen.dart
+4	0	lib/app/splash_screen.dart
+5	0	lib/ui/brand.dart
+19	0	test/brand_font_test.dart
+--9a8e7ee2b81945da09de09118faaedc4e1d05333	1792343999
+
+0	2	.gitignore
+3	3	README.md
+-	-	test/fixtures/erik-satie.vsb
+-	-	test/fixtures/maple-leaf-rag.vsb
+-	-	test/fixtures/r13-sem-midi.vsb
+-	-	test/fixtures/r13-um-compasso.vsb
+-	-	test/fixtures/satie-fantasma.vsb
+--b6143a16ecf84b11c3822f1d05a5a53f9767a199	1792343982
+
+3	0	packages/zywny_audio/lib/audio_library_path.dart
+--4b08e21674d51d219655f3c79fb2d16ececa7ae9	1792343152
+
+4	1	tool/build_audio_android.sh
+4	1	tool/build_audio_web.sh
+4	1	tool/build_verovio_android.sh
+4	1	tool/build_verovio_assets.sh
+6	3	tool/build_verovio_web.sh
+--3d18fadeb7923573843f97d4e037f3c46af9df85	1792342228
+
+81	0	.gitignore
+24	0	LICENSE
+47	0	README.md
+36	0	analysis_options.yaml
+20	44	lib/app/general_settings_panel.dart
+174	0	lib/app/libraries_section.dart
+1167	0	pubspec.lock
+87	0	pubspec.yaml
+0	188	test/about_screen_test.dart
+3	3	test/alturas_no_app_test.dart
+3	3	test/app_hand_test.dart
+3	3	test/classics_batch_manual_test.dart
+1	1	test/color_picker_test.dart
+1	1	test/count_in_overlay_test.dart
+1	1	test/device_kind_test.dart
+3	3	test/effective_transposition_test.dart
+10	0	test/fixtures/cursos/minimo/course.md
+0	0	test/fixtures/cursos/minimo/esperado.txt
+21	0	test/fixtures/cursos/minimo/lessons/01-o-teclado.md
+16	0	test/fixtures/cursos/minimo/lessons/02-pauta.md
+0	291	test/hino559_espera_manual_test.dart
+1	1	test/incoming_packages_test.dart
+2	2	test/layout_options_test.dart
+0	145	test/layout_phone_manual_test.dart
+2	2	test/legacy_migration_test.dart
+6	6	test/measure_text_test.dart
+1	1	test/midi_picker_test.dart
+2	2	test/phone_chrome_test.dart
+2	2	test/piece_keys_test.dart
+1	1	test/piece_version_test.dart
+3	3	test/practice_controller_test.dart
+2	2	test/practice_report_test.dart
+1	1	test/practice_session_realtime_test.dart
+1	1	test/practice_session_wait_test.dart
+1	1	test/review_widgets_test.dart
+2	2	test/revisao_imagem_manual_test.dart
+1	1	test/score_audio_scheduler_test.dart
+3	3	test/settings_vocabulary_test.dart
+4	4	test/shift_detector_test.dart
+3	3	test/side_panel_test.dart
+1	1	test/splash_screen_test.dart
+4	4	test/stage_result_test.dart
+4	4	test/study_mode_test.dart
+3	3	test/support/render_helper.dart
+1	1	test/theme_test.dart
+5	5	test/trail_controller_test.dart
+7	7	test/trail_drawer_test.dart
+6	6	test/trail_jumps_test.dart
+2	2	test/trail_path_test.dart
+7	7	test/trail_plan_test.dart
+5	5	test/trail_reinforcement_test.dart
+0	131	test/trail_stats_manual_test.dart
+4	4	test/trail_widgets_test.dart
+2	2	test/transpose_check_test.dart
+1	1	test/vsb_render_test.dart
+--095e69e2903256ad114935bb4f67ae88dc180aa0	1792287226
+
+4	4	packages/zywny_library/lib/piece_progress.dart
+--c3d8a8b5653b636706e95304014bce0f251663ff	1792109131
+
+30	11	lib/midi/midi_device_picker.dart
+97	1	packages/zywny_midi/lib/midi_device_manager.dart
+3	0	packages/zywny_midi/pubspec.yaml
+91	0	packages/zywny_midi/test/midi_device_manager_test.dart
+--acbbf522640d36ef4ff4cac2e1dbbe6e6fe8fec7	1792061131
+
+22	0	lib/practice/practice_controller.dart
+64	0	test/practice_controller_test.dart
+--b9f7734c1d3685a532adca5ef122eef181296ea6	1791977671
+
+14	35	score_bridge/lib/src/ghost.dart
+1	10	score_bridge/lib/src/ghost_layer.dart
+21	0	score_bridge/test/ghost_layer_test.dart
+--f841256a1b3ee5020826fec9c36030c731d9a149	1791943249
+
+4	2	packages/zywny_course_format/lib/course_model.dart
+20	0	packages/zywny_course_format/test/course_reader_test.dart
+--134f8b1c42a0f6ba50d9040569a3d12860b0dcf1	1791942216
+
+4	2	packages/zywny_course_format/lib/course_model.dart
+11	3	packages/zywny_course_format/lib/mark_parser.dart
+36	0	packages/zywny_course_format/test/course_reader_test.dart
+--9cfa4335d25c03468bc12843408089dea96543a2	1791939725
+
+10	17	lib/app/layout_panel.dart
+33	0	lib/render/layout_options.dart
+50	2	lib/settings/app_settings.dart
+7	71	lib/settings/piece_settings.dart
+181	1	packages/zywny_course_format/lib/course_model.dart
+118	0	packages/zywny_course_format/lib/mark_parser.dart
+56	0	packages/zywny_course_format/lib/vocabulary.dart
+239	0	packages/zywny_course_format/test/course_reader_test.dart
+33	0	test/layout_options_test.dart
+--d9809b599b3d47a6fd59c4f81f20408347f0310d	1791895900
+
+18	0	score_bridge/lib/src/score_player.dart
+88	0	test/score_player_cancel_turn_test.dart
+--00d31364595457198f167db61547155d2dad4ea3	1791672027
+
+9	5	lib/app/general_settings_panel.dart
+4	2	lib/midi/midi_device_picker.dart
+39	3	lib/render/layout_options.dart
+0	76	lib/trail/trail_widgets.dart
+69	0	lib/ui/device_kind.dart
+24	5	lib/ui/phone_chrome.dart
+64	0	test/device_kind_test.dart
+26	0	test/layout_options_test.dart
+0	39	test/trail_widgets_test.dart
+--801736fc545f44a2fd28ed0eb60f96fe8fc0f028	1791500439
+
+315	0	lib/about/about_screen.dart
+14	0	lib/about/licenses.dart
+33	0	lib/app/general_settings_panel.dart
+16	42	lib/app/splash_screen.dart
+182	0	lib/incoming/incoming_packages.dart
+19	0	lib/settings/piece_settings.dart
+36	0	lib/ui/brand.dart
+41	0	lib/ui/phone_chrome.dart
+5	0	packages/zywny_library/lib/library_keys.dart
+29	6	packages/zywny_library/lib/library_package.dart
+6	16	packages/zywny_library/lib/library_sort.dart
+37	14	packages/zywny_library/lib/piece.dart
+52	7	packages/zywny_library/test/library_package_test.dart
+20	10	score_bridge/lib/src/score_player.dart
+169	73	score_bridge/lib/src/score_timeline.dart
+81	4	score_bridge/test/score_player_wait_turn_test.dart
+40	6	score_bridge/test/score_timeline_jump_curtain_test.dart
+226	45	score_bridge/test/score_timeline_test.dart
+18	3	score_bridge/test/support/fake_doc.dart
+35	0	score_bridge/test/support/sweep_rule.dart
+188	0	test/about_screen_test.dart
+216	0	test/incoming_packages_test.dart
+52	0	test/piece_version_test.dart
+--e60db234a1936a1424395dfa640246981273c7dd	1791409253
+
+66	50	lib/ui/page_pager.dart
+5	18	test/review_widgets_test.dart
+--d075affa367dea0e2a92029925ca1984c6c2afcd	1791407213
+
+4	6	lib/practice/practice_tools.dart
+0	101	lib/practice/review_bar.dart
+23	0	lib/practice/review_button.dart
+15	2	lib/trail/trail_widgets.dart
+46	21	lib/ui/page_pager.dart
+1	56	test/review_widgets_test.dart
+1	18	test/revisao_imagem_manual_test.dart
+29	0	test/trail_widgets_test.dart
+--2b6baf501b0921247656953903bff840f660e472	1791379513
+
+84	1	lib/practice/practice_controller.dart
+17	0	lib/practice/practice_tools.dart
+101	0	lib/practice/review_bar.dart
+77	0	lib/practice/wrong_mark.dart
+52	0	lib/ui/page_pager.dart
+34	0	score_bridge/lib/src/ghost.dart
+114	12	score_bridge/lib/src/ghost_layer.dart
+69	0	score_bridge/test/ghost_layer_test.dart
+143	0	test/practice_controller_test.dart
+102	0	test/review_widgets_test.dart
+238	0	test/revisao_imagem_manual_test.dart
+--9d2944f995a718274bea50a736e9eb512ba73e24	1791372344
+
+12	6	lib/app/general_settings_panel.dart
+2	1	lib/app/layout_panel.dart
+2	2	lib/audio/sound_engine_debug_panel_native.dart
+3	2	lib/midi/midi_device_picker.dart
+5	2	lib/midi/midi_monitor_panel.dart
+2	1	lib/midi/piano_keyboard.dart
+2	1	lib/practice/app_hand.dart
+1	1	lib/practice/count_in_overlay.dart
+2	4	lib/practice/hand.dart
+2	1	lib/practice/input_latency.dart
+3	2	lib/practice/latency_calibration.dart
+6	3	lib/practice/practice_controller.dart
+1	1	lib/practice/practice_session.dart
+4	2	lib/practice/practice_tools.dart
+2	1	lib/practice/shift_banner.dart
+6	3	lib/practice/transpose_check.dart
+1	1	lib/render/score_size_log.dart
+2	1	lib/settings/app_settings.dart
+4	2	lib/settings/effective_transposition.dart
+5	2	lib/settings/piece_settings.dart
+2	1	lib/trail/trail_plan.dart
+5	3	lib/trail/trail_progress.dart
+2	1	lib/trail/trail_widgets.dart
+4	3	lib/ui/transpose_widgets.dart
+4	0	packages/zywny_audio/analysis_options.yaml
+0	0	{lib/audio => packages/zywny_audio/lib}/_native.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/_web.dart
+5	1	{lib/audio => packages/zywny_audio/lib}/audio_library_path.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/audio_playback_clock.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/engine_opener.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/metronome.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/native_sound_engine.dart
+276	0	packages/zywny_audio/lib/performance_track.dart
+1	1	{lib/audio => packages/zywny_audio/lib}/score_audio_scheduler.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/sound_engine.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/sound_engine_factory.dart
+1	1	{lib/audio => packages/zywny_audio/lib}/soundfont_store.dart
+0	0	{lib/audio => packages/zywny_audio/lib}/web_sound_engine.dart
+29	0	packages/zywny_audio/pubspec.yaml
+74	0	packages/zywny_audio/test/native_sound_engine_test.dart
+139	0	packages/zywny_audio/test/performance_track_test.dart
+1	0	packages/zywny_course_format/analysis_options.yaml
+21	0	packages/zywny_course_format/lib/abc_limits.dart
+73	0	packages/zywny_course_format/lib/course_files.dart
+85	0	packages/zywny_course_format/lib/course_issue.dart
+477	0	packages/zywny_course_format/lib/course_model.dart
+389	0	packages/zywny_course_format/lib/course_reader.dart
+35	0	packages/zywny_course_format/lib/directory_course_files.dart
+451	0	packages/zywny_course_format/lib/field_reader.dart
+24	0	packages/zywny_course_format/lib/figure_rules.dart
+167	0	packages/zywny_course_format/lib/lesson_scanner.dart
+558	0	packages/zywny_course_format/lib/mark_parser.dart
+84	0	packages/zywny_course_format/lib/suggest.dart
+76	0	packages/zywny_course_format/lib/text_check.dart
+325	0	packages/zywny_course_format/lib/vocabulary.dart
+115	0	packages/zywny_course_format/lib/web_directory_course_files.dart
+23	0	packages/zywny_course_format/pubspec.yaml
+336	0	packages/zywny_course_format/test/course_reader_test.dart
+4	0	packages/zywny_diag/analysis_options.yaml
+84	0	packages/zywny_diag/lib/diag_log.dart
+18	0	packages/zywny_diag/pubspec.yaml
+4	0	packages/zywny_library/analysis_options.yaml
+66	0	packages/zywny_library/lib/legacy_migration.dart
+41	0	packages/zywny_library/lib/library_blob_store.dart
+51	0	packages/zywny_library/lib/library_blob_store_native.dart
+118	0	packages/zywny_library/lib/library_blob_store_web.dart
+155	0	packages/zywny_library/lib/library_envelope.dart
+187	0	packages/zywny_library/lib/library_installer.dart
+39	0	packages/zywny_library/lib/library_keys.dart
+324	0	packages/zywny_library/lib/library_package.dart
+242	0	packages/zywny_library/lib/library_sort.dart
+220	0	packages/zywny_library/lib/library_store.dart
+26	0	packages/zywny_library/lib/library_term_scope.dart
+175	0	packages/zywny_library/lib/piece.dart
+170	0	packages/zywny_library/lib/piece_progress.dart
+29	0	packages/zywny_library/pubspec.yaml
+71	0	packages/zywny_library/test/library_blob_store_web_test.dart
+184	0	packages/zywny_library/test/library_envelope_test.dart
+324	0	packages/zywny_library/test/library_package_test.dart
+4	0	packages/zywny_midi/analysis_options.yaml
+2	1	{lib/midi => packages/zywny_midi/lib}/midi_device_manager.dart
+1	1	{lib/midi => packages/zywny_midi/lib}/midi_input_service.dart
+0	0	{lib/midi => packages/zywny_midi/lib}/midi_labels.dart
+2	1	{lib/midi => packages/zywny_midi/lib}/midi_monitor.dart
+2	2	{lib/midi => packages/zywny_midi/lib}/midi_out_sound_engine.dart
+0	0	{lib/midi => packages/zywny_midi/lib}/web_midi_access.dart
+0	0	{lib/midi => packages/zywny_midi/lib}/web_midi_access_stub.dart
+0	0	{lib/midi => packages/zywny_midi/lib}/web_midi_access_web.dart
+30	0	packages/zywny_midi/pubspec.yaml
+111	0	packages/zywny_midi/test/midi_device_manager_test.dart
+124	0	packages/zywny_midi/test/midi_device_manager_web_test.dart
+139	0	packages/zywny_midi/test/midi_input_service_test.dart
+185	0	packages/zywny_midi/test/midi_out_sound_engine_test.dart
+1	0	packages/zywny_music/analysis_options.yaml
+140	0	packages/zywny_music/lib/note_name.dart
+93	0	packages/zywny_music/lib/note_names.dart
+112	0	packages/zywny_music/lib/pitch_frame.dart
+127	0	packages/zywny_music/lib/tone_choices.dart
+267	0	packages/zywny_music/lib/transposition.dart
+17	0	packages/zywny_music/pubspec.yaml
+144	0	packages/zywny_music/test/note_names_test.dart
+207	0	packages/zywny_music/test/pitch_frame_test.dart
+403	0	packages/zywny_music/test/transposition_test.dart
+6	6	test/alturas_no_app_test.dart
+1	1	test/app_hand_test.dart
+1	1	test/classics_batch_manual_test.dart
+1	1	test/count_in_overlay_test.dart
+1	1	test/effective_transposition_test.dart
+5	5	test/hino559_espera_manual_test.dart
+3	3	test/legacy_migration_test.dart
+5	5	test/library_store_test.dart
+2	2	test/midi_picker_test.dart
+4	4	test/piece_keys_test.dart
+4	4	test/practice_controller_test.dart
+1	1	test/practice_session_realtime_test.dart
+1	1	test/practice_session_wait_test.dart
+4	4	test/score_audio_scheduler_test.dart
+1	1	test/settings_vocabulary_test.dart
+5	5	test/shift_detector_test.dart
+1	1	test/support/library_fixtures.dart
+2	2	test/support/practice_fakes.dart
+1	1	test/trail_controller_test.dart
+1	1	test/trail_drawer_test.dart
+5	5	test/trail_jumps_test.dart
+1	1	test/trail_plan_test.dart
+1	1	test/trail_reinforcement_test.dart
+1	1	test/trail_stats_manual_test.dart
+1	1	test/transpose_check_test.dart
+1	1	tool/library_crypto.py
+--2b182ad4b5166671fe4c56c97270881a6a8f26d3	1791339873
+
+3	3	lib/{settings => app}/general_settings_panel.dart
+291	0	lib/app/layout_panel.dart
+239	0	lib/app/splash_screen.dart
+40	0	lib/audio/audio_library_path.dart
+3	21	lib/audio/engine_opener.dart
+1	1	lib/audio/native_sound_engine.dart
+1	1	lib/audio/soundfont_store.dart
+1	1	lib/midi/midi_device_manager.dart
+1	1	lib/midi/midi_input_service.dart
+1	1	lib/midi/midi_out_sound_engine.dart
+1	1	lib/midi/piano_keyboard.dart
+23	0	lib/practice/input_latency.dart
+1	1	lib/{audio => practice}/latency_calibration.dart
+3	12	lib/practice/practice_controller.dart
+14	0	lib/practice/practice_mode.dart
+1	1	lib/practice/practice_tools.dart
+1	1	lib/practice/shift_detector.dart
+90	0	lib/practice/stage_result.dart
+1	1	lib/practice/study_mode.dart
+3	3	lib/{midi => practice}/transpose_check.dart
+412	0	lib/render/layout_options.dart
+3	3	lib/render/score_renderer_native.dart
+1	1	lib/render/score_size_log.dart
+54	0	lib/render/verovio_paths.dart
+148	0	lib/render/verovio_render.dart
+62	0	lib/render/verovio_resources.dart
+2	2	lib/settings/app_settings.dart
+0	130	lib/settings/courses_section.dart
+0	173	lib/settings/libraries_section.dart
+1	1	lib/settings/piece_settings.dart
+6	87	lib/trail/stage_result.dart
+1	1	lib/trail/trail_stage.dart
+1	1	lib/trail/trail_widgets.dart
+1	1	lib/ui/transpose_widgets.dart
+1	1	test/classics_batch_manual_test.dart
+1	1	test/hino559_espera_manual_test.dart
+3	3	test/layout_options_test.dart
+2	2	test/layout_phone_manual_test.dart
+1	1	test/score_audio_scheduler_test.dart
+1	1	test/settings_vocabulary_test.dart
+1	1	test/splash_screen_test.dart
+2	2	test/support/render_helper.dart
+1	1	test/trail_stats_manual_test.dart
+1	1	test/transpose_check_test.dart
+1	1	test/vsb_render_test.dart
+1	1	tool/build_verovio_android.sh
+1	1	tool/build_verovio_assets.sh
+--a5c5b449c022b1de6b2846bc081f70c3393cff4a	1791335001
+
+3	5	test/classics_batch_manual_test.dart
+4	6	test/hino559_espera_manual_test.dart
+11	12	test/layout_options_test.dart
+3	5	test/layout_phone_manual_test.dart
+12	3	test/support/render_helper.dart
+4	6	test/trail_stats_manual_test.dart
+2	4	test/transposicao_render_manual_test.dart
+5	8	test/vsb_render_test.dart
+3	2	tool/build_verovio_android.sh
+3	2	tool/build_verovio_assets.sh
+5	4	tool/build_verovio_linux.sh
+2	1	tool/build_verovio_web.sh
+5	0	tool/verovio_bridge.sh
+--937344b5b5c677b68213ff18a5b8c588ef8216f8	1791331646
+
+11	2	lib/audio/score_audio_scheduler.dart
+33	6	lib/midi/midi_monitor.dart
+11	1	lib/midi/midi_monitor_panel.dart
+523	0	lib/midi/transpose_check.dart
+63	7	lib/practice/practice_controller.dart
+131	0	lib/practice/shift_banner.dart
+182	0	lib/practice/shift_detector.dart
+89	0	lib/settings/app_settings.dart
+8	0	lib/settings/general_settings_panel.dart
+3	2	lib/trail/trail_controller.dart
+88	4	lib/trail/trail_progress.dart
+10	0	lib/trail/trail_widgets.dart
+257	0	lib/ui/transpose_widgets.dart
+504	0	test/alturas_no_app_test.dart
+593	0	test/shift_detector_test.dart
+418	0	test/transpose_check_test.dart
+--325e90c7bdff04abfd03de1c1c792df142b58442	1791323620
+
+6	6	lib/midi/piano_keyboard.dart
+--967993c84e84caccd517bfce9f954ba3d6050d86	1791323620
+
+17	0	lib/settings/app_settings.dart
+43	0	lib/settings/effective_transposition.dart
+26	1	lib/settings/piece_settings.dart
+161	0	test/effective_transposition_test.dart
+96	0	test/vsb_render_test.dart
+--07c08e4b56e888ca0b734ba1ac486b540c34086b	1791322399
+
+209	0	test/transposicao_render_manual_test.dart
+--547eb70ca3b3a7d3f3e9e3ce27c9df3256ef7e45	1791286549
+
+109	0	lib/render/score_size_log.dart
+--01d504f0996a99a691c2e41face22a4101bca4e4	1791249242
+
+24	0	lib/settings/app_settings.dart
+11	0	lib/ui/orientation.dart
+--8f3d36c100eb226946db639d451cca0299c96e35	1791242790
+
+3	1	lib/audio/native_sound_engine.dart
+6	1	lib/audio/web_sound_engine.dart
+--f26afb04d9b67255e57359d189eb79f20b83d23e	1791210574
+
+16	0	lib/settings/courses_section.dart
+6	0	lib/settings/general_settings_panel.dart
+--1fa57235e3495c44150282dc8881fb83aa7d3463	1791206585
+
+114	0	lib/settings/courses_section.dart
+42	8	lib/settings/general_settings_panel.dart
+--223dd034f15ddcb151a42da024ca14f9786f6668	1791203867
+
+139	0	native/zywny_audio/examples/render_wav.rs
+--c0046b521c0235a0817281f7f665b5cdaee9400f	1791200158
+
+37	0	lib/audio/engine_opener.dart
+30	0	lib/settings/general_settings_panel.dart
+--d21c7e505107bc0d2bb655c13f47ec2619067b57	1791197959
+
+85	7	lib/midi/piano_keyboard.dart
+16	0	lib/settings/app_settings.dart
+--6fd053936cc25c6e101b5f9b0431390bd34610ee	1791169362
+
+84	0	test/support/practice_fakes.dart
+22	0	test/support/render_helper.dart
+--c5530bef7b5f4ffd0d75ada87cbfa6bdacd56b8e	1791168752
+
+43	0	test/support/render_helper.dart
+--c502a9c2411c8cf624fce3d0b1e981af209cc3b0	1791147931
+
+1	1	lib/settings/app_settings.dart
+46	10	lib/settings/general_settings_panel.dart
+173	0	lib/settings/libraries_section.dart
+24	20	lib/settings/{hymn_settings.dart => piece_settings.dart}
+6	6	lib/trail/trail_controller.dart
+2	2	lib/trail/trail_plan.dart
+45	41	lib/trail/trail_progress.dart
+5	1	lib/trail/trail_widgets.dart
+82	0	test/classics_batch_manual_test.dart
+9	3	test/hino559_espera_manual_test.dart
+9	3	test/layout_phone_manual_test.dart
+133	0	test/legacy_migration_test.dart
+314	0	test/library_store_test.dart
+139	0	test/piece_keys_test.dart
+85	0	test/support/library_fixtures.dart
+4	4	test/trail_controller_test.dart
+13	13	test/trail_drawer_test.dart
+18	18	test/trail_plan_test.dart
+27	29	test/trail_reinforcement_test.dart
+12	11	test/trail_stats_manual_test.dart
+120	0	tool/library_crypto.py
+--5f7be643ced46561773c88c207302b057318575a	1791147923
+
+0	7	lib/audio/_stub.dart
+4	0	lib/audio/_web.dart
+3	3	lib/audio/sound_engine_factory.dart
+99	0	lib/audio/web_sound_engine.dart
+76	6	lib/midi/midi_device_manager.dart
+62	19	lib/midi/midi_device_picker.dart
+4	0	lib/midi/web_midi_access.dart
+4	0	lib/midi/web_midi_access_stub.dart
+29	0	lib/midi/web_midi_access_web.dart
+20	0	tool/build_audio_web.sh
+525	0	web_src/package-lock.json
+13	0	web_src/package.json
+182	0	web_src/src/zywny_audio.js
+--08a6c59e186631681f28b83a03d17dc071e3ae3d	1791137311
+
+4	142	lib/audio/sound_engine_debug_panel.dart
+142	0	lib/audio/sound_engine_debug_panel_native.dart
+9	0	lib/audio/sound_engine_debug_panel_stub.dart
+20	0	lib/render/page_size.dart
+52	0	lib/render/score_renderer.dart
+57	0	lib/render/score_renderer_native.dart
+79	0	lib/render/score_renderer_web.dart
+1	1	lib/settings/general_settings_panel.dart
+24	0	tool/build_verovio_web.sh
+--16d2b6a5b71a6f28760b60a94f49a9797e18029c	1791063035
+
+10	25	lib/midi/midi_device_picker.dart
+0	6	lib/midi/midi_monitor.dart
+1	1	lib/practice/count_in_overlay.dart
+1	1	lib/practice/practice_colors.dart
+19	140	lib/practice/practice_controller.dart
+1	60	lib/practice/practice_report.dart
+5	4	lib/practice/practice_session.dart
+1	4	lib/practice/practice_tools.dart
+0	193	lib/practice/rhythm_session.dart
+1	6	lib/practice/study_mode.dart
+113	3	lib/settings/app_settings.dart
+86	1	lib/settings/general_settings_panel.dart
+3	7	lib/trail/stage_result.dart
+35	10	lib/trail/trail_controller.dart
+17	9	lib/trail/trail_plan.dart
+11	8	lib/trail/trail_stage.dart
+27	13	lib/trail/trail_widgets.dart
+2	3	test/midi_picker_test.dart
+0	139	test/practice_controller_test.dart
+39	41	test/practice_session_realtime_test.dart
+2	27	test/stage_result_test.dart
+5	9	test/study_mode_test.dart
+33	7	test/trail_controller_test.dart
+27	0	test/trail_drawer_test.dart
+0	97	test/trail_jumps_test.dart
+79	36	test/trail_plan_test.dart
+--b6b673a98e80a75dd719a8ab1240796782e6b7f8	1791050757
+
+10	2	lib/practice/app_hand.dart
+6	5	lib/practice/practice_colors.dart
+134	4	lib/practice/practice_controller.dart
+38	22	lib/practice/practice_session.dart
+18	1	score_bridge/lib/src/score_player.dart
+28	0	score_bridge/test/highlight_color_of_test.dart
+27	4	test/hino559_espera_manual_test.dart
+119	0	test/practice_controller_test.dart
+102	5	test/practice_session_wait_test.dart
+3	0	test/trail_jumps_test.dart
+--4fb502ff9ed05dede60989e5c89bfd1a35f22b2a	1791023707
+
+34	11	lib/practice/practice_session.dart
+21	0	test/hino559_espera_manual_test.dart
+29	2	test/practice_session_wait_test.dart
+--96309bd57727f1a2925613b00c3ee68ac8064e0c	1791020399
+
+0	23	lib/ui/phone_chrome.dart
+10	2	score_bridge/lib/src/score_player.dart
+243	0	test/hino559_espera_manual_test.dart
+--1366be927d75535a07abddf3ad24216c7ce1eac6	1790991716
+
+6	3	lib/practice/practice_controller.dart
+4	2	lib/trail/trail_plan.dart
+13	0	test/practice_session_wait_test.dart
+--4e20bf4ee7b56a78ab2cb66f20379062346f644e	1790990426
+
+16	2	lib/practice/practice_controller.dart
+24	1	lib/practice/practice_session.dart
+10	3	lib/trail/stage_result.dart
+3	1	lib/trail/trail_widgets.dart
+47	40	lib/ui/phone_chrome.dart
+62	22	test/practice_session_wait_test.dart
+--9b3e4f1897bce3cd58718abf8d3d960eaa68ee53	1790969337
+
+42	1	score_bridge/lib/src/score_page_view.dart
+3	0	score_bridge/lib/src/score_view.dart
+--33324c0ffd3ea06972317b4ca3f6be9e353e8c47	1790961948
+
+3	0	lib/trail/trail_widgets.dart
+--9b3005c29d17817200acd1691340353bf0ba4b83	1790960371
+
+122	121	lib/practice/practice_tools.dart
+168	216	lib/trail/trail_widgets.dart
+60	116	lib/ui/phone_chrome.dart
+154	0	lib/ui/side_panel.dart
+158	0	test/side_panel_test.dart
+--f41d6b03212fb139a094f8bcc561e100b22aef2b	1790959917
+
+0	3	lib/practice/practice_tools.dart
+0	2	lib/trail/trail_widgets.dart
+1	3	lib/ui/phone_chrome.dart
+89	4	lib/ui/theme.dart
+58	0	test/theme_test.dart
+--05371ca9ddac862ef0d620595ea254e17ab5e041	1790959682
+
+1	1	lib/midi/midi_device_picker.dart
+1	1	lib/midi/midi_monitor_panel.dart
+3	3	lib/practice/practice_tools.dart
+52	27	lib/settings/general_settings_panel.dart
+1	1	lib/trail/trail_widgets.dart
+1	1	test/color_picker_test.dart
+119	0	test/settings_vocabulary_test.dart
+--ef31e83c45914a2d1dfbd2f340f5d20453f72846	1790958912
+
+162	24	lib/midi/midi_device_picker.dart
+11	0	lib/midi/midi_labels.dart
+2	2	lib/settings/general_settings_panel.dart
+159	0	test/midi_picker_test.dart
+--c52db662c2b6c35454e0d63dd7bb2514706cb808	1790958147
+
+97	0	lib/trail/trail_widgets.dart
+44	29	test/trail_drawer_test.dart
+--a96dceb4b9bc008b18f927138d9ec9d6a04b40dd	1790957736
+
+56	0	lib/practice/measure_text.dart
+17	3	lib/practice/practice_controller.dart
+83	65	lib/practice/practice_tools.dart
+4	2	lib/trail/trail_widgets.dart
+141	0	test/measure_text_test.dart
+71	0	test/practice_controller_test.dart
+4	1	test/trail_widgets_test.dart
+--fea979ac6da574d68c65d8dfadcdb83ad9fe5af7	1790957231
+
+44	0	lib/practice/study_mode.dart
+73	42	lib/ui/phone_chrome.dart
+156	0	test/study_mode_test.dart
+--998bc6cf0079dea07cb2ac21433638dac628c47d	1790956877
+
+141	0	test/layout_phone_manual_test.dart
+--caf84965db08a5d057233372e75f665caf416ee6	1790956394
+
+9	0	lib/audio/score_audio_scheduler.dart
+37	1	lib/practice/count_in_overlay.dart
+46	0	test/count_in_overlay_test.dart
+6	0	test/score_audio_scheduler_test.dart
+--1934b023f8736aa25da6b1123c55d56a08b7fbaf	1790955733
+
+19	1	lib/trail/trail_path.dart
+61	12	lib/ui/phone_chrome.dart
+63	0	test/phone_chrome_test.dart
+14	0	test/trail_jumps_test.dart
+--e9b193aa4ab9984c3b1cb319631c54fdabef0c9e	1790955529
+
+14	0	lib/practice/app_hand.dart
+4	0	lib/practice/practice_colors.dart
+2	0	lib/practice/practice_tools.dart
+9	0	lib/trail/trail_widgets.dart
+50	0	lib/ui/practice_legend.dart
+33	13	score_bridge/lib/src/score_player.dart
+46	0	score_bridge/test/highlight_color_of_test.dart
+66	0	test/app_hand_test.dart
+--71da93ad19934676eff3b42d8d909d740d8a421e	1790954988
+
+32	1	lib/practice/practice_controller.dart
+7	7	lib/trail/stage_result.dart
+4	2	lib/trail/trail_widgets.dart
+60	0	lib/ui/phone_chrome.dart
+38	0	test/phone_chrome_test.dart
+14	0	test/practice_controller_test.dart
+66	0	test/trail_jumps_test.dart
+3	2	test/trail_widgets_test.dart
+--110ce301f296150ceaf1fd78226ed0be6caff0d9	1790954405
+
+3	1	lib/settings/app_settings.dart
+35	0	lib/ui/phone_chrome.dart
+46	0	test/phone_chrome_test.dart
+--b46104540b2f9d23ab07dbb8e05ad19edd744303	1790953358
+
+49	0	lib/ui/phone_chrome.dart
+75	0	test/phone_chrome_test.dart
+--261c0e2f75c429ffd23e64b9f4cb8b692c8f1a65	1790952403
+
+23	1	lib/trail/trail_plan.dart
+30	6	test/trail_jumps_test.dart
+--864206004e6e3568aeb1a20adf6da87070046ed9	1790951908
+
+65	27	lib/trail/trail_widgets.dart
+9	0	lib/ui/phone_chrome.dart
+48	10	test/trail_widgets_test.dart
+--c5062d0e824b4d17d6aa3979f9f20a307f3442bf	1790940412
+
+88	20	lib/midi/midi_device_manager.dart
+24	6	lib/practice/practice_controller.dart
+119	4	score_bridge/lib/src/score_player.dart
+32	0	score_bridge/lib/src/score_timeline.dart
+179	0	score_bridge/test/score_player_wait_turn_test.dart
+--3e9e6dbd0968f622fbd3e5392ba86cc862ae1bc4	1790902628
+
+47	6	lib/audio/metronome.dart
+1	1	lib/audio/score_audio_scheduler.dart
+30	1	native/zywny_audio/src/engine.rs
+52	0	test/score_audio_scheduler_test.dart
+--85b20afb8eebfd335c1bf6f4cc328adde09336e9	1790900830
+
+18	0	lib/audio/metronome.dart
+27	10	lib/audio/score_audio_scheduler.dart
+130	0	lib/practice/count_in_overlay.dart
+9	7	lib/practice/practice_colors.dart
+46	31	lib/practice/practice_controller.dart
+33	16	lib/settings/app_settings.dart
+497	0	lib/settings/color_picker.dart
+51	88	lib/settings/general_settings_panel.dart
+13	0	lib/ui/phone_chrome.dart
+98	2	score_bridge/lib/src/score_player.dart
+21	10	score_bridge/lib/src/score_timeline.dart
+53	6	score_bridge/lib/src/score_view.dart
+110	0	score_bridge/test/score_player_ties_test.dart
+115	0	score_bridge/test/score_view_blur_test.dart
+100	0	test/color_picker_test.dart
+74	0	test/count_in_overlay_test.dart
+129	78	test/practice_controller_test.dart
+72	0	test/score_audio_scheduler_test.dart
+--001f39ea258ce701b08e9cd550ba04f0cf4524ac	1790886424
+
+78	0	lib/audio/score_audio_scheduler.dart
+35	4	lib/practice/practice_controller.dart
+19	0	lib/trail/trail_plan.dart
+4	1	lib/trail/trail_segments.dart
+568	0	test/trail_jumps_test.dart
+2	2	test/trail_path_test.dart
+8	2	test/trail_stats_manual_test.dart
+--982e4bdd4c4eec81a07171717f87ca565c080d33	1790884404
+
+27	3	lib/trail/trail_controller.dart
+77	4	lib/trail/trail_progress.dart
+6	1	lib/trail/trail_widgets.dart
+--9a8c1f6e3e94b53186994469d99220fec3ce9617	1790883415
+
+159	1	lib/trail/trail_controller.dart
+4	0	lib/trail/trail_stage.dart
+107	10	lib/trail/trail_widgets.dart
+56	0	test/trail_drawer_test.dart
+175	0	test/trail_reinforcement_test.dart
+38	0	test/trail_widgets_test.dart
+--b84fe83774b5dbfab85e2fbf429b4a4f8e789715	1790882570
+
+28	0	lib/settings/general_settings_panel.dart
+6	0	lib/trail/trail_plan.dart
+8	0	lib/trail/trail_stage.dart
+289	1	lib/trail/trail_widgets.dart
+343	0	test/trail_drawer_test.dart
+--9bcdd36187d3b5af9bfb9b45d1208f454d8612b2	1790881020
+
+124	0	lib/trail/trail_controller.dart
+28	13	lib/trail/trail_plan.dart
+16	0	lib/trail/trail_progress.dart
+219	0	lib/trail/trail_widgets.dart
+141	0	test/trail_controller_test.dart
+130	0	test/trail_widgets_test.dart
+--6052c7872be92d9e57f506f687c66282ec78d4b2	1790880353
+
+34	4	lib/audio/score_audio_scheduler.dart
+122	7	lib/practice/practice_controller.dart
+385	1	test/practice_controller_test.dart
+--9a78e77f33ae508b98f9ce7c1f4fd2036fb3ca08	1790879791
+
+19	0	lib/settings/app_settings.dart
+17	1	lib/settings/hymn_settings.dart
+113	0	lib/trail/trail_plan.dart
+252	0	lib/trail/trail_progress.dart
+65	0	lib/trail/trail_stage.dart
+240	0	test/trail_plan_test.dart
+--88ed228740e357aaaaa614e1203da9a0724f28e1	1790879520
+
+70	0	lib/trail/reinforcement.dart
+93	0	lib/trail/stage_result.dart
+138	0	test/stage_result_test.dart
+--68fb3722ad059572898db829a126de35b1fce11e	1790879327
+
+316	0	lib/trail/trail_path.dart
+67	0	lib/trail/trail_segments.dart
+278	0	test/trail_path_test.dart
+126	0	test/trail_stats_manual_test.dart
+--9d04895dced54909d537432a01661684e3326240	1790870994
+
+174	0	lib/settings/app_settings.dart
+500	0	lib/settings/general_settings_panel.dart
+138	0	lib/settings/hymn_settings.dart
+158	0	lib/ui/phone_chrome.dart
+--722972e56798370fd50eadb5a16a92f93da55486	1790870994
+
+2	0	score_bridge/lib/src/scene_painter.dart
+40	5	score_bridge/lib/src/scene_walk.dart
+54	0	score_bridge/test/scene_painter_test.dart
+--8f1848bdf4aa41c6f1f4cfe47fe234112fdfda8d	1790805130
+
+57	18	score_bridge/lib/src/ghost.dart
+-	-	score_bridge/test/fixtures/fantasma/f01-clave-no-meio.vsb
+-	-	score_bridge/test/fixtures/fantasma/f02-oitavas.vsb
+-	-	score_bridge/test/fixtures/fantasma/f03-transpositor.vsb
+-	-	score_bridge/test/fixtures/fantasma/f04-cross-staff.vsb
+-	-	score_bridge/test/fixtures/fantasma/f05-armadura-nao-padrao.vsb
+-	-	score_bridge/test/fixtures/fantasma/f06-mudanca-armadura.vsb
+-	-	score_bridge/test/fixtures/fantasma/f07-acidentes.vsb
+-	-	score_bridge/test/fixtures/fantasma/f08-pausas.vsb
+-	-	score_bridge/test/fixtures/fantasma/satie.vsb
+435	0	score_bridge/test/fixtures/fantasma/vetores.json
+--c5a09daead244e330403abce61c9631dac90799c	1790731709
+
+9	3	lib/practice/practice_colors.dart
+46	7	lib/practice/practice_session.dart
+26	13	score_bridge/lib/src/ghost_layer.dart
+93	0	test/practice_session_wait_test.dart
+--ad3c641e52d87a5c916dba0f5d6c93cfbe020e8b	1790712091
+
+-	-	assets/fonts/CormorantGaramond-MediumItalic.ttf
+-	-	assets/fonts/CormorantGaramond-SemiBold.ttf
+-	-	assets/fonts/CormorantGaramond-SemiBoldItalic.ttf
+-	-	assets/fonts/InstrumentSans-Medium.ttf
+111	0	lib/audio/latency_calibration.dart
+114	0	lib/audio/metronome.dart
+193	25	lib/audio/score_audio_scheduler.dart
+61	0	lib/audio/soundfont_store.dart
+11	0	lib/midi/midi_device_manager.dart
+26	4	lib/midi/midi_device_picker.dart
+6	0	lib/midi/midi_monitor.dart
+8	0	lib/practice/practice_colors.dart
+437	25	lib/practice/practice_controller.dart
+225	0	lib/practice/practice_report.dart
+9	2	lib/practice/practice_session.dart
+368	0	lib/practice/practice_tools.dart
+193	0	lib/practice/rhythm_session.dart
+507	0	lib/ui/phone_chrome.dart
+65	0	lib/ui/theme.dart
+96	0	lib/ui/widgets.dart
+4	1	score_bridge/lib/score_bridge.dart
+478	0	score_bridge/lib/src/ghost.dart
+255	0	score_bridge/lib/src/ghost_layer.dart
+101	0	score_bridge/lib/src/model.dart
+110	0	score_bridge/lib/src/parser.dart
+33	1	score_bridge/lib/src/score_page_view.dart
+6	0	score_bridge/lib/src/score_view.dart
+-	-	score_bridge/test/fixtures/fantasma/f01-clave-no-meio.vsb
+-	-	score_bridge/test/fixtures/fantasma/f02-oitavas.vsb
+-	-	score_bridge/test/fixtures/fantasma/f03-transpositor.vsb
+-	-	score_bridge/test/fixtures/fantasma/f04-cross-staff.vsb
+-	-	score_bridge/test/fixtures/fantasma/f05-armadura-nao-padrao.vsb
+-	-	score_bridge/test/fixtures/fantasma/f06-mudanca-armadura.vsb
+-	-	score_bridge/test/fixtures/fantasma/f07-acidentes.vsb
+-	-	score_bridge/test/fixtures/fantasma/f08-pausas.vsb
+-	-	score_bridge/test/fixtures/fantasma/satie.vsb
+1484	0	score_bridge/test/fixtures/fantasma/vetores.json
+56	0	score_bridge/test/ghost_layer_test.dart
+110	0	score_bridge/test/ghost_test.dart
+34	45	score_bridge/test/midi_test.dart
+56	56	score_bridge/test/score_player_test.dart
+263	55	test/practice_controller_test.dart
+88	0	test/practice_report_test.dart
+380	202	test/score_audio_scheduler_test.dart
+34	0	test/splash_screen_test.dart
+51	34	test/vsb_render_test.dart
+--e1e5b8b88215993f2397e2aa109d23abba4d564c	1790645365
+
+13	13	lib/audio/native_sound_engine.dart
+15	1	lib/midi/midi_device_manager.dart
+3	1	lib/midi/midi_device_picker.dart
+14	3	lib/midi/midi_input_service.dart
+2	1	lib/midi/midi_monitor.dart
+4	1	lib/midi/midi_monitor_panel.dart
+8	1	lib/midi/midi_out_sound_engine.dart
+--f9e231ee478b31defd3a75e5a01997d82d0a31ca	1790644677
+
+1	0	native/zywny_audio/Cargo.lock
+3	0	native/zywny_audio/Cargo.toml
+58	4	native/zywny_audio/src/ffi.rs
+24	0	tool/build_audio_android.sh
+--6055cf27119ce60637500f7009ccfdbfd9b002de	1790606813
+
+27	0	tool/build_verovio_android.sh
+--2a4a56b3a5817bece50085ec8862e606dfd621dd	1790541934
+
+52	5	lib/audio/score_audio_scheduler.dart
+24	7	lib/midi/midi_monitor_panel.dart
+25	4	lib/midi/piano_keyboard.dart
+41	0	lib/practice/hand.dart
+19	0	lib/practice/practice_colors.dart
+150	0	lib/practice/practice_controller.dart
+299	0	test/practice_controller_test.dart
+115	0	test/score_audio_scheduler_test.dart
+--e971ee4fe3623cb07d80b395f6df940e57775347	1790540270
+
+351	0	lib/practice/practice_session.dart
+224	0	test/practice_session_realtime_test.dart
+194	0	test/practice_session_wait_test.dart
+--a05251e3257b0fc81c1e4f70263665ca02b0be9e	1790535217
+
+8	0	lib/midi/midi_device_manager.dart
+55	0	lib/midi/midi_monitor.dart
+199	0	lib/midi/midi_out_sound_engine.dart
+--a0a216cb342309d03672a627fa5da704dd6ea6c1	1790529934
+
+79	0	lib/midi/midi_device_manager.dart
+99	0	lib/midi/midi_device_picker.dart
+146	0	lib/midi/midi_input_service.dart
+186	0	lib/midi/midi_monitor_panel.dart
+72	0	lib/midi/piano_keyboard.dart
+--7c5ce3d523ab31de1c1975d34d845397b75b3ab0	1790527906
+
+134	0	tool/fake_midi_keyboard.py
+--31d55c6501505a82c826ee754143be49e5985a4a	1790523927
+
+1	1	score_bridge/test/alternates_test.dart
+1	1	score_bridge/test/exemplo_minimo_test.dart
+-	-	score_bridge/test/fixtures/Chopin_Etude_Op10_No9.vsb
+120	0	score_bridge/test/fixtures/exemplo-alternates.json
+166	0	score_bridge/test/fixtures/exemplo-minimo.json
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Chopin_-_Nocturne_Op._9_No._1.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Chopin_Etude_Op10_No9.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Chopin_Mazurka_Op6_No1.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Clair_de_Lune__Debussy.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Erik_Satie_-_Gymnopedie_No.1.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Grieg_Butterfly_Op43_No1.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Grieg_Little_bird_Op43_No4.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Maple_Leaf_Rag_Scott_Joplin.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Prelude_I_in_C_major_BWV_846_-_Well_Tempered_Clavier_First_Book.esperado
+1	0	score_bridge/test/fixtures/repeticoes/esperado/Scarlatti_Sonata_in_C-major.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r01-ritornelo.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r02-ritornelo.mei.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r03-casas.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r04-casas.mei.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r05-casa-1-sozinha.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r06-salto-de-pagina.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r07-salto-de-pagina.mei.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r08-dc-al-fine.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r09-ds-al-coda.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r10-tres-vezes.musicxml.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r11-varias-sections.mei.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r12-expansion-codificada.mei.esperado
+1	0	score_bridge/test/fixtures/repeticoes/r13-um-compasso.musicxml.esperado
+1	1	score_bridge/test/meta_test.dart
+1	1	score_bridge/test/midi_test.dart
+1	1	score_bridge/test/parser_errors_test.dart
+1	1	score_bridge/test/repeticoes_test.dart
+1	1	score_bridge/test/stroke_style_test.dart
+1	1	score_bridge/test/text_run_test.dart
+--b159377982ac1b793c5854674ceb140857b00385	1790522777
+
+31	0	score_bridge/.gitignore
+10	0	score_bridge/.metadata
+3	0	score_bridge/CHANGELOG.md
+1	0	score_bridge/LICENSE
+39	0	score_bridge/README.md
+14	0	score_bridge/analysis_options.yaml
+-	-	score_bridge/fonts/LiberationSerif-Bold.ttf
+-	-	score_bridge/fonts/LiberationSerif-BoldItalic.ttf
+-	-	score_bridge/fonts/LiberationSerif-Italic.ttf
+93	0	score_bridge/fonts/LiberationSerif-OFL.txt
+-	-	score_bridge/fonts/LiberationSerif-Regular.ttf
+32	0	score_bridge/lib/score_bridge.dart
+54	0	score_bridge/lib/src/dash.dart
+53	0	score_bridge/lib/src/expansion.dart
+136	0	score_bridge/lib/src/geometry.dart
+48	0	score_bridge/lib/src/glyph_cache.dart
+244	0	score_bridge/lib/src/highlight_engine.dart
+245	0	score_bridge/lib/src/hit_test.dart
+778	0	score_bridge/lib/src/model.dart
+187	0	score_bridge/lib/src/page_layers.dart
+1049	0	score_bridge/lib/src/parser.dart
+431	0	score_bridge/lib/src/scene_painter.dart
+84	0	score_bridge/lib/src/scene_walk.dart
+413	0	score_bridge/lib/src/score_controller.dart
+65	0	score_bridge/lib/src/score_cursor.dart
+337	0	score_bridge/lib/src/score_page_view.dart
+399	0	score_bridge/lib/src/score_player.dart
+647	0	score_bridge/lib/src/score_timeline.dart
+1042	0	score_bridge/lib/src/score_view.dart
+283	0	score_bridge/lib/src/segmentation.dart
+62	0	score_bridge/lib/src/text_font.dart
+41	0	score_bridge/lib/src/text_run.dart
+62	0	score_bridge/pubspec.yaml
+123	0	score_bridge/test/alternates_test.dart
+94	0	score_bridge/test/corpus_fixture_test.dart
+193	0	score_bridge/test/exemplo_minimo_test.dart
+164	0	score_bridge/test/expansion_test.dart
+-	-	score_bridge/test/fixtures/erik-satie.vsb
+-	-	score_bridge/test/fixtures/maple-leaf-rag.vsb
+-	-	score_bridge/test/fixtures/mazurka.vsb
+-	-	score_bridge/test/fixtures/r13-um-compasso.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Chopin_-_Nocturne_Op._9_No._1.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Chopin_Etude_Op10_No9.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Chopin_Mazurka_Op6_No1.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Clair_de_Lune__Debussy.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Erik_Satie_-_Gymnopedie_No.1.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Grieg_Butterfly_Op43_No1.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Grieg_Little_bird_Op43_No4.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Maple_Leaf_Rag_Scott_Joplin.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Prelude_I_in_C_major_BWV_846_-_Well_Tempered_Clavier_First_Book.vsb
+-	-	score_bridge/test/fixtures/repeticoes/Scarlatti_Sonata_in_C-major.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r01-ritornelo.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r02-ritornelo.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r03-casas.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r04-casas.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r05-casa-1-sozinha.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r06-salto-de-pagina.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r07-salto-de-pagina.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r08-dc-al-fine.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r09-ds-al-coda.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r10-tres-vezes.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r11-varias-sections.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r12-expansion-codificada.vsb
+-	-	score_bridge/test/fixtures/repeticoes/r13-um-compasso.vsb
+234	0	score_bridge/test/geometry_test.dart
+95	0	score_bridge/test/glyph_cache_test.dart
+239	0	score_bridge/test/glyph_use_test.dart
+326	0	score_bridge/test/highlight_engine_test.dart
+137	0	score_bridge/test/hit_test_test.dart
+156	0	score_bridge/test/meta_test.dart
+345	0	score_bridge/test/midi_test.dart
+305	0	score_bridge/test/overlay_test.dart
+186	0	score_bridge/test/paginas_alternativas_test.dart
+86	0	score_bridge/test/parser_errors_test.dart
+179	0	score_bridge/test/repeticoes_test.dart
+72	0	score_bridge/test/roundtrip_count_test.dart
+264	0	score_bridge/test/scene_painter_test.dart
+502	0	score_bridge/test/score_controller_test.dart
+140	0	score_bridge/test/score_page_view_test.dart
+236	0	score_bridge/test/score_player_alternates_test.dart
+194	0	score_bridge/test/score_player_seek_test.dart
+854	0	score_bridge/test/score_player_test.dart
+121	0	score_bridge/test/score_timeline_jump_curtain_test.dart
+181	0	score_bridge/test/score_timeline_occurrences_test.dart
+117	0	score_bridge/test/score_timeline_route_test.dart
+256	0	score_bridge/test/score_timeline_test.dart
+231	0	score_bridge/test/score_view_pageref_test.dart
+803	0	score_bridge/test/score_view_test.dart
+75	0	score_bridge/test/scripts/count_elements.py
+528	0	score_bridge/test/segmentation_test.dart
+306	0	score_bridge/test/stroke_style_test.dart
+76	0	score_bridge/test/support/colored_fixture.dart
+116	0	score_bridge/test/support/fake_doc.dart
+9	0	score_bridge/test/support/load_fonts.dart
+353	0	score_bridge/test/support/recording_canvas.dart
+218	0	score_bridge/test/support/render_helpers.dart
+184	0	score_bridge/test/support/ttf_metrics.dart
+72	0	score_bridge/test/text_font_test.dart
+370	0	score_bridge/test/text_run_test.dart
+143	0	score_bridge/test/widget_vs_harness_test.dart
+254	0	score_bridge/tool/a02c_evidence.dart
+615	0	score_bridge/tool/generate_examples.dart
+142	0	score_bridge/tool/measure_a01c.dart
+57	0	score_bridge/tool/measure_parse_time.dart
+--637061e742638b857a25314ac4fd4817b9acaa51	1790424216
+
+21	0	lib/audio/audio_playback_clock.dart
+200	0	lib/audio/score_audio_scheduler.dart
+325	0	test/score_audio_scheduler_test.dart
+--34e837a0e035b3cf768981a2ea9612b4136ab7e9	1790410257
+
+4	0	lib/audio/_native.dart
+7	0	lib/audio/_stub.dart
+263	0	lib/audio/native_sound_engine.dart
+51	0	lib/audio/sound_engine.dart
+142	0	lib/audio/sound_engine_debug_panel.dart
+7	0	lib/audio/sound_engine_factory.dart
+1	0	native/zywny_audio/.gitignore
+879	0	native/zywny_audio/Cargo.lock
+14	0	native/zywny_audio/Cargo.toml
+272	0	native/zywny_audio/examples/play.rs
+59	0	native/zywny_audio/examples/schedule.rs
+101	0	native/zywny_audio/include/zywny_audio.h
+557	0	native/zywny_audio/src/engine.rs
+216	0	native/zywny_audio/src/ffi.rs
+15	0	native/zywny_audio/src/lib.rs
+15	0	tool/build_audio_linux.sh
+--4655e3e0c24e6dee3fb5101ed0bb23483b26c19e	1790387789
+
+5	0	test/vsb_render_test.dart
+--6c8ce43b1de73c5674d90846e0267940b55b4c1d	1790250473
+
+6	2	test/layout_options_test.dart
+--f177d26e09be32189c0462cfc19188862bdb261e	1790026221
+
+1	1	test/layout_options_test.dart
+3	4	test/vsb_render_test.dart
+4	4	tool/build_verovio_assets.sh
+4	4	tool/build_verovio_linux.sh
+--27d3d8e4498235d832ad1b5ec8fc4b3868479ac3	1790022780
+
+245	0	test/layout_options_test.dart
+--4512b0fffb0d45172199b35fdb372751b36767c4	1789942463
+
+63	0	test/vsb_render_test.dart
+27	0	tool/build_verovio_assets.sh
+5	4	tool/build_verovio_linux.sh
+--01a03654fea2c1444998f6397c9a6b5c1c336f9f	1789528474
+
+16	0	tool/build_verovio_linux.sh

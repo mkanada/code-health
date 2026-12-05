@@ -1,0 +1,337 @@
+{
+  "duplicates": [
+    {
+      "firstFile": {
+        "end": 835,
+        "endLoc": {
+          "column": 1,
+          "line": 835,
+          "position": 28916
+        },
+        "name": "app/general_settings_panel.dart",
+        "start": 825,
+        "startLoc": {
+          "column": 0,
+          "line": 825,
+          "position": 28666
+        }
+      },
+      "format": "dart",
+      "fragment": "class _RowAction extends StatelessWidget {\n  const _RowAction(this.label);\n\n  final String label;\n\n  @override\n  Widget build(BuildContext context) => Text(\n    label,\n    style: context.zt.text.label.copyWith(color: context.zt.colors.accent),\n  );\n}",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 11,
+      "secondFile": {
+        "end": 191,
+        "endLoc": {
+          "column": 1,
+          "line": 191,
+          "position": 6097
+        },
+        "name": "auth/account_settings_section.dart",
+        "start": 181,
+        "startLoc": {
+          "column": 0,
+          "line": 181,
+          "position": 5847
+        }
+      },
+      "tokens": 57
+    },
+    {
+      "firstFile": {
+        "end": 994,
+        "endLoc": {
+          "column": 1,
+          "line": 994,
+          "position": 34575
+        },
+        "name": "app/general_settings_panel.dart",
+        "start": 985,
+        "startLoc": {
+          "column": 15,
+          "line": 985,
+          "position": 34347
+        }
+      },
+      "format": "dart",
+      "fragment": "  const _Header(this.text);\n\n  final String text;\n\n  @override\n  Widget build(BuildContext context) => Padding(\n    padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),\n    child: Text(text, style: Theme.of(context).textTheme.labelLarge),\n  );\n}",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 10,
+      "secondFile": {
+        "end": 177,
+        "endLoc": {
+          "column": 1,
+          "line": 177,
+          "position": 5713
+        },
+        "name": "auth/account_settings_section.dart",
+        "start": 168,
+        "startLoc": {
+          "column": 22,
+          "line": 168,
+          "position": 5485
+        }
+      },
+      "tokens": 61
+    },
+    {
+      "firstFile": {
+        "end": 251,
+        "endLoc": {
+          "column": 17,
+          "line": 251,
+          "position": 8001
+        },
+        "name": "auth/auth_gate.dart",
+        "start": 240,
+        "startLoc": {
+          "column": 29,
+          "line": 240,
+          "position": 7708
+        }
+      },
+      "format": "dart",
+      "fragment": "          style: t.text.title,\n        ),\n        const ZGap(ZSpace.s),\n        Text(\n          subtitle,\n          textAlign: TextAlign.center,\n          style: Theme.of(context).textTheme.bodyMedium\n              ?.copyWith(color: t.colors.inkCaption),\n        ),\n        const ZGap(ZSpace.l),\n      ],\n      children: [",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 12,
+      "secondFile": {
+        "end": 197,
+        "endLoc": {
+          "column": 17,
+          "line": 197,
+          "position": 6178
+        },
+        "name": "auth/sign_in_screen.dart",
+        "start": 186,
+        "startLoc": {
+          "column": 31,
+          "line": 186,
+          "position": 5885
+        }
+      },
+      "tokens": 61
+    },
+    {
+      "firstFile": {
+        "end": 157,
+        "endLoc": {
+          "column": 45,
+          "line": 157,
+          "position": 5102
+        },
+        "name": "diag/audio_recording_native.dart",
+        "start": 136,
+        "startLoc": {
+          "column": 28,
+          "line": 136,
+          "position": 4474
+        }
+      },
+      "format": "dart",
+      "fragment": "Future<String?> _toDownloads(File file) async {\n  if (!Platform.isAndroid) return null;\n  try {\n    await MediaStore.ensureInitialized();\n    MediaStore.appFolder = _downloadsFolder;\n    final info = await MediaStore().saveFile(\n      tempFilePath: file.path,\n      dirType: DirType.download,\n      dirName: DirName.download,\n    );\n    if (info == null) return null;\n    return 'Download/$_downloadsFolder/${info.name}';\n  } on Object {\n    return null;\n  }\n}\n\nvoid _dropOld(Directory dir) {\n  try {\n    final files = dir.listSync().whereType<File>().toList()\n      ..sort((a, b) => a.path.compareTo(b.path));\n    for (final f in files.take(files.length - _keepRecordings + 1)) {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 22,
+      "secondFile": {
+        "end": 72,
+        "endLoc": {
+          "column": 45,
+          "line": 72,
+          "position": 2358
+        },
+        "name": "diag/bug_report_delivery_native.dart",
+        "start": 51,
+        "startLoc": {
+          "column": 32,
+          "line": 51,
+          "position": 1730
+        }
+      },
+      "tokens": 147
+    },
+    {
+      "firstFile": {
+        "end": 230,
+        "endLoc": {
+          "column": 1,
+          "line": 230,
+          "position": 7364
+        },
+        "name": "practice/latency_meter.dart",
+        "start": 224,
+        "startLoc": {
+          "column": 0,
+          "line": 224,
+          "position": 7159
+        }
+      },
+      "format": "dart",
+      "fragment": "double _median(List<double> values) {\n  final sorted = [...values]..sort();\n  final mid = sorted.length ~/ 2;\n  return sorted.length.isOdd\n      ? sorted[mid]\n      : (sorted[mid - 1] + sorted[mid]) / 2;\n}",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 7,
+      "secondFile": {
+        "end": 584,
+        "endLoc": {
+          "column": 1,
+          "line": 584,
+          "position": 20372
+        },
+        "name": "practice/meters.dart",
+        "start": 578,
+        "startLoc": {
+          "column": 0,
+          "line": 578,
+          "position": 20167
+        }
+      },
+      "tokens": 64
+    },
+    {
+      "firstFile": {
+        "end": 35,
+        "endLoc": {
+          "column": 19,
+          "line": 35,
+          "position": 1193
+        },
+        "name": "render/score_music_reader_web.dart",
+        "start": 28,
+        "startLoc": {
+          "column": 46,
+          "line": 28,
+          "position": 943
+        }
+      },
+      "format": "dart",
+      "fragment": "  final Map<int, Completer<MusicSnapshotResult>> _pending = {};\n\n  web.Worker _ensureWorker() {\n    final existing = _worker;\n    if (existing != null) return existing;\n    final worker = web.Worker('verovio_worker.js'.toJS);\n    worker.onmessage = ((web.MessageEvent event) {\n      final reply = _WorkerMusicReply(event.data as JSObject);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 34,
+        "endLoc": {
+          "column": 19,
+          "line": 34,
+          "position": 1106
+        },
+        "name": "render/score_renderer_web.dart",
+        "start": 27,
+        "startLoc": {
+          "column": 33,
+          "line": 27,
+          "position": 856
+        }
+      },
+      "tokens": 56
+    },
+    {
+      "firstFile": {
+        "end": 66,
+        "endLoc": {
+          "column": 9,
+          "line": 66,
+          "position": 2206
+        },
+        "name": "render/score_music_reader_web.dart",
+        "start": 46,
+        "startLoc": {
+          "column": 8,
+          "line": 46,
+          "position": 1700
+        }
+      },
+      "format": "dart",
+      "fragment": "        );\n      } else {\n        done.completeError(StateError(reply.error ?? 'erro no worker'));\n      }\n    }).toJS;\n    worker.onerror = ((web.Event event) {\n      final pending = _pending.values.toList();\n      _pending.clear();\n      _worker?.terminate();\n      _worker = null;\n      for (final done in pending) {\n        done.completeError(\n          StateError('o worker do Verovio não carregou (verovio_worker.js)'),\n        );\n      }\n    }).toJS;\n    return _worker = worker;\n  }\n\n  @override\n  Future<MusicSnapshotResult> read(",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 21,
+      "secondFile": {
+        "end": 58,
+        "endLoc": {
+          "column": 9,
+          "line": 58,
+          "position": 1784
+        },
+        "name": "render/score_renderer_web.dart",
+        "start": 38,
+        "startLoc": {
+          "column": 33,
+          "line": 38,
+          "position": 1278
+        }
+      },
+      "tokens": 101
+    },
+    {
+      "firstFile": {
+        "end": 501,
+        "endLoc": {
+          "column": 19,
+          "line": 501,
+          "position": 14999
+        },
+        "name": "ui/phone_chrome.dart",
+        "start": 492,
+        "startLoc": {
+          "column": 11,
+          "line": 492,
+          "position": 14696
+        }
+      },
+      "format": "dart",
+      "fragment": "    return Container(\n      height: 28,\n      padding: const EdgeInsets.symmetric(horizontal: 10),\n      decoration: BoxDecoration(\n        color: t.colors.accentSoft,\n        borderRadius: BorderRadius.circular(t.radius.pill),\n      ),\n      child: Row(\n        mainAxisSize: MainAxisSize.min,\n        children: [",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 10,
+      "secondFile": {
+        "end": 76,
+        "endLoc": {
+          "column": 25,
+          "line": 76,
+          "position": 2366
+        },
+        "name": "ui/transpose_widgets.dart",
+        "start": 67,
+        "startLoc": {
+          "column": 17,
+          "line": 67,
+          "position": 2009
+        }
+      },
+      "tokens": 58
+    }
+  ],
+  "statistics": {
+    "detectionDate": "2026-12-05T00:40:15.909Z",
+    "formats": {
+      "dart": {
+        "clones": 8,
+        "duplicatedLines": 101,
+        "duplicatedTokens": 605,
+        "lines": 23557,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 0.42874729379802184,
+        "percentageTokens": 0.5484543559060828,
+        "sources": 109,
+        "tokens": 110310
+      }
+    },
+    "total": {
+      "clones": 8,
+      "duplicatedLines": 101,
+      "duplicatedTokens": 605,
+      "lines": 23557,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 0.42874729379802184,
+      "percentageTokens": 0.5484543559060828,
+      "sources": 109,
+      "tokens": 110310
+    }
+  }
+}

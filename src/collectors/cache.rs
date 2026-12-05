@@ -48,6 +48,23 @@ struct Envelope {
     data: serde_json::Value,
 }
 
+/// Resultado da política `slow` (P05): dados que podem vir de um cache
+/// `Stale`, mais o aviso de idade para a tool mostrar.
+#[derive(Debug, Clone)]
+pub struct DadoLento<T> {
+    pub dados: T,
+    pub aviso_stale: Option<String>,
+}
+
+/// Aviso de idade para cache `Stale`: `dados do clippy de há 3 h
+/// (use refresh=true para atualizar)`.
+pub fn aviso_stale(coletor: &str, idade: Duration) -> String {
+    format!(
+        "dados do {coletor} de {} (use refresh=true para atualizar)",
+        idade_humana(idade)
+    )
+}
+
 /// Leitura do cache com o frescor já calculado.
 #[derive(Debug)]
 pub struct Leitura<T> {

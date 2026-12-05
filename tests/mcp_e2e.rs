@@ -17,18 +17,26 @@ struct Sessao {
 
 impl Sessao {
     fn nova(caminho: &std::path::Path) -> Self {
+        Self::nova_com_path(caminho, None)
+    }
+
+    /// Como `nova`, mas com `PATH` trocado (o teste de PATH mínimo passa um
+    /// dir contendo só o `git`).
+    fn nova_com_path(caminho: &std::path::Path, path: Option<&std::ffi::OsStr>) -> Self {
         let exe = env!("CARGO_BIN_EXE_code-health");
-        let mut filho = Command::new(exe)
-            .arg("serve")
+        let mut cmd = Command::new(exe);
+        cmd.arg("serve")
             .arg("--root")
             .arg(caminho)
             // Força logs para provar que nada vaza no stdout (item 6).
             .env("CODE_HEALTH_LOG", "debug")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
-            .spawn()
-            .expect("spawn serve");
+            .stderr(Stdio::inherit());
+        if let Some(p) = path {
+            cmd.env("PATH", p);
+        }
+        let mut filho = cmd.spawn().expect("spawn serve");
         let stdin = filho.stdin.take().expect("stdin");
         let stdout = filho.stdout.take().expect("stdout");
         let (tx, rx) = mpsc::channel();
@@ -135,6 +143,16 @@ fn which_scc() -> bool {
         .any(|c| c.is_file())
 }
 
+/// `dart` no PATH? (o e2e do P07 pula as chamadas sem ele).
+fn which_dart() -> bool {
+    let Some(paths) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&paths)
+        .map(|d| d.join("dart"))
+        .any(|c| c.is_file())
+}
+
 #[test]
 fn conversa_completa() {
     let (_tmp, caminho) = common::copy_mini();
@@ -172,6 +190,8 @@ fn conversa_completa() {
         "health_summary",
         "largest_units",
         "duplicates_literal",
+        "dead_code",
+        "lint_summary",
     ] {
         assert!(nomes.contains(&esperado), "sem tool {esperado}: {nomes:?}");
     }
@@ -270,6 +290,95 @@ fn conversa_completa() {
         eprintln!("pulando: jscpd ausente");
     }
 
-    // 7. Fecha o stdin → sai com 0 em menos de 2 s, só JSON no stdout.
+    // 7. dead_code + lint_summary no mini (P07). Pula sem o `dart`.
+    if which_dart() {
+        let resp = sessao.chama(
+            "tools/call",
+            serde_json::json!({"name": "dead_code", "arguments": {}}),
+        );
+        let texto = resp
+            .pointer("/result/content/0/text")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        assert!(
+            texto.contains("Sem uso —"),
+            "dead_code sem cabeçalho: {resp}"
+        );
+        assert_ne!(
+            resp.pointer("/result/isError"),
+            Some(&serde_json::Value::Bool(true)),
+            "dead_code com isError: {resp}"
+        );
+        let resp = sessao.chama(
+            "tools/call",
+            serde_json::json!({"name": "lint_summary", "arguments": {}}),
+        );
+        let texto = resp
+            .pointer("/result/content/0/text")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        assert!(
+            texto.contains("Lints —"),
+            "lint_summary sem cabeçalho: {resp}"
+        );
+        assert_ne!(
+            resp.pointer("/result/isError"),
+            Some(&serde_json::Value::Bool(true)),
+            "lint_summary com isError: {resp}"
+        );
+    } else {
+        eprintln!("pulando: dart ausente");
+    }
+
+    // 8. Fecha o stdin → sai com 0 em menos de 2 s, só JSON no stdout.
+    sessao.fecha_e_espera();
+}
+
+/// Critério 6: com `PATH` mínimo (só `git`), nenhuma tool dá erro — todas
+/// devolvem avisos de ferramenta indisponível.
+#[test]
+fn path_minimo_tudo_vira_aviso() {
+    let git = code_health::runner::which("git").expect("sem git no PATH do teste");
+    let bin = tempfile::tempdir().expect("tempdir");
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&git, bin.path().join("git")).expect("symlink git");
+    let (_tmp, caminho) = common::copy_mini();
+    let mut sessao = Sessao::nova_com_path(&caminho, Some(bin.path().as_os_str()));
+    sessao.chama(
+        "initialize",
+        serde_json::json!({
+            "protocolVersion": "2025-11-25",
+            "capabilities": {},
+            "clientInfo": {"name": "teste-path-minimo", "version": "0.0"},
+        }),
+    );
+    for tool in [
+        "ping",
+        "health_summary",
+        "largest_units",
+        "duplicates_literal",
+        "dead_code",
+        "lint_summary",
+    ] {
+        let resp = sessao.chama(
+            "tools/call",
+            serde_json::json!({"name": tool, "arguments": {}}),
+        );
+        let texto = resp
+            .pointer("/result/content/0/text")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        assert_ne!(
+            resp.pointer("/result/isError"),
+            Some(&serde_json::Value::Bool(true)),
+            "{tool} com isError: {resp}"
+        );
+        if tool != "ping" {
+            assert!(
+                texto.contains("aviso:"),
+                "{tool} sem aviso de indisponível: {texto}"
+            );
+        }
+    }
     sessao.fecha_e_espera();
 }

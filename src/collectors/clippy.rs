@@ -128,16 +128,61 @@ pub fn collect_with_bin(
             avisos: Vec::new(),
         });
     }
+    correr_e_gravar(root, workspace, cfg, cargo_bin, &params, &chave)
+}
+
+/// Política `slow` completa (P07): `refresh = true` roda de novo e regrava;
+/// senão, usa o cache mesmo `Stale` (com o aviso de idade).
+pub fn collect_lento(
+    root: &Root,
+    workspace: &Path,
+    cfg: &Config,
+    cargo_bin: &str,
+    refresh: bool,
+) -> Result<cache::DadoLento<ClippyOutcome>, CollectError> {
+    let rel = root.rel(workspace);
+    let params = serde_json::json!({"exclude": cfg.general.exclude, "scope": rel});
+    let chave = cache::chave(&rel, &params);
+    if !refresh && let Some(leitura) = cache::ler::<ClippyReport>(root, "clippy", &chave) {
+        let aviso_stale = if leitura.frescor.is_fresh() {
+            None
+        } else {
+            Some(cache::aviso_stale("clippy", leitura.idade))
+        };
+        return Ok(cache::DadoLento {
+            dados: ClippyOutcome {
+                report: ClippyReport {
+                    hits: filtrar_excluidos(leitura.dados.hits, &cfg.general.exclude),
+                },
+                avisos: Vec::new(),
+            },
+            aviso_stale,
+        });
+    }
+    Ok(cache::DadoLento {
+        dados: correr_e_gravar(root, workspace, cfg, cargo_bin, &params, &chave)?,
+        aviso_stale: None,
+    })
+}
+
+/// Roda e grava o cache (usado pelo `collect` e pelo `refresh`).
+fn correr_e_gravar(
+    root: &Root,
+    workspace: &Path,
+    cfg: &Config,
+    cargo_bin: &str,
+    params: &serde_json::Value,
+    chave: &str,
+) -> Result<ClippyOutcome, CollectError> {
     let inicio = std::time::Instant::now();
     let head = cache::head_atual(root);
     let worktree = cache::worktree_atual(root);
-    let mut saida = correr(root, workspace, cfg, cargo_bin)?;
-    saida.report.hits = filtrar_excluidos(saida.report.hits, &cfg.general.exclude);
+    let saida = correr_fresco(root, workspace, cfg, cargo_bin)?;
     if let Err(e) = cache::gravar(
         root,
         "clippy",
-        &chave,
-        &params,
+        chave,
+        params,
         &head,
         &worktree,
         inicio.elapsed().as_millis() as u64,
@@ -148,15 +193,16 @@ pub fn collect_with_bin(
     Ok(saida)
 }
 
-/// Roda de verdade (sem cache): usado pelo `collect` e, no P07, pelo
-/// `refresh` das tools (`lint_summary`, `dead_code`).
+/// Roda de verdade, sem olhar nem gravar o cache.
 pub fn correr_fresco(
     root: &Root,
     workspace: &Path,
     cfg: &Config,
     cargo_bin: &str,
 ) -> Result<ClippyOutcome, CollectError> {
-    correr(root, workspace, cfg, cargo_bin)
+    let mut saida = correr(root, workspace, cfg, cargo_bin)?;
+    saida.report.hits = filtrar_excluidos(saida.report.hits, &cfg.general.exclude);
+    Ok(saida)
 }
 
 /// Executa o clippy (com a repetição `--offline` quando a rede falha) e

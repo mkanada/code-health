@@ -1,5 +1,8 @@
 pub mod cache;
 pub mod clippy;
+pub mod dart_analyze;
+pub mod dart_linter;
+pub mod dart_pkgs;
 pub mod exclude;
 pub mod jscpd;
 pub mod rust_ws;

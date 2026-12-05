@@ -73,7 +73,8 @@ pub fn aviso_macros() -> &'static str {
 }
 
 /// Roda o shear no workspace `workspace` (já resolvido) com cache `slow`:
-/// usa o cache quando `Fresh`, senão roda e grava.
+/// usa o cache quando `Fresh`, senão roda e grava. Para a política lenta
+/// completa (usar `Stale` + aviso), ver [`collect_lento`].
 pub fn collect(root: &Root, workspace: &Path, cfg: &Config) -> Result<ShearReport, CollectError> {
     collect_with_bin(root, workspace, cfg, "cargo-shear")
 }
@@ -95,16 +96,58 @@ pub fn collect_with_bin(
             items: filtrar_excluidos(leitura.dados.items, &cfg.general.exclude),
         });
     }
+    correr_e_gravar(root, workspace, cfg, shear_bin, &params, &chave)
+}
+
+/// Política `slow` completa (P07): `refresh = true` roda de novo e regrava;
+/// senão, usa o cache mesmo `Stale` (com o aviso de idade).
+pub fn collect_lento(
+    root: &Root,
+    workspace: &Path,
+    cfg: &Config,
+    shear_bin: &str,
+    refresh: bool,
+) -> Result<cache::DadoLento<ShearReport>, CollectError> {
+    let rel = root.rel(workspace);
+    let params = serde_json::json!({"exclude": cfg.general.exclude, "scope": rel});
+    let chave = cache::chave(&rel, &params);
+    if !refresh && let Some(leitura) = cache::ler::<ShearReport>(root, "shear", &chave) {
+        let aviso_stale = if leitura.frescor.is_fresh() {
+            None
+        } else {
+            Some(cache::aviso_stale("shear", leitura.idade))
+        };
+        return Ok(cache::DadoLento {
+            dados: ShearReport {
+                items: filtrar_excluidos(leitura.dados.items, &cfg.general.exclude),
+            },
+            aviso_stale,
+        });
+    }
+    Ok(cache::DadoLento {
+        dados: correr_e_gravar(root, workspace, cfg, shear_bin, &params, &chave)?,
+        aviso_stale: None,
+    })
+}
+
+/// Roda e grava o cache (usado pelo `collect` e pelo `refresh`).
+fn correr_e_gravar(
+    root: &Root,
+    workspace: &Path,
+    cfg: &Config,
+    shear_bin: &str,
+    params: &serde_json::Value,
+    chave: &str,
+) -> Result<ShearReport, CollectError> {
     let inicio = std::time::Instant::now();
     let head = cache::head_atual(root);
     let worktree = cache::worktree_atual(root);
-    let mut relatorio = correr(root, workspace, cfg, shear_bin)?;
-    relatorio.items = filtrar_excluidos(relatorio.items, &cfg.general.exclude);
+    let relatorio = correr_fresco(root, workspace, cfg, shear_bin)?;
     if let Err(e) = cache::gravar(
         root,
         "shear",
-        &chave,
-        &params,
+        chave,
+        params,
         &head,
         &worktree,
         inicio.elapsed().as_millis() as u64,
@@ -115,15 +158,16 @@ pub fn collect_with_bin(
     Ok(relatorio)
 }
 
-/// Roda de verdade (sem cache): usado pelo `collect` e, no P07, pelo
-/// `refresh` da tool `dead_code`.
+/// Roda de verdade, sem olhar nem gravar o cache.
 pub fn correr_fresco(
     root: &Root,
     workspace: &Path,
     cfg: &Config,
     shear_bin: &str,
 ) -> Result<ShearReport, CollectError> {
-    correr(root, workspace, cfg, shear_bin)
+    let mut relatorio = correr(root, workspace, cfg, shear_bin)?;
+    relatorio.items = filtrar_excluidos(relatorio.items, &cfg.general.exclude);
+    Ok(relatorio)
 }
 
 /// Executa o shear e converte o JSON em `ShearReport`.

@@ -9,12 +9,17 @@ use rmcp::{
     tool, tool_handler, tool_router,
 };
 
-use super::params::{DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams, PingParams};
+use super::params::{
+    DeadCodeParams, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams,
+    LintSummaryParams, PingParams,
+};
 use crate::{
     collectors::{
-        cache,
+        cache, clippy, dart_analyze, dart_linter, dart_pkgs,
         jscpd::{self, JscpdReport},
+        rust_ws,
         scc::{self, CollectError, Packages, SccReport},
+        shear,
     },
     config::Config,
     report::{ToolText, fmt_br},
@@ -30,6 +35,10 @@ pub const HEALTH_SUMMARY_BUDGET_TOKENS: usize = 1500;
 pub const LARGEST_UNITS_BUDGET_TOKENS: usize = 1000;
 /// Teto de tokens da tool `duplicates_literal` (tabela da especificação).
 pub const DUPLICATES_LITERAL_BUDGET_TOKENS: usize = 1500;
+/// Teto de tokens da tool `dead_code` (tabela da especificação).
+pub const DEAD_CODE_BUDGET_TOKENS: usize = 1000;
+/// Teto de tokens da tool `lint_summary` (tabela da especificação).
+pub const LINT_SUMMARY_BUDGET_TOKENS: usize = 1000;
 
 /// Contexto compartilhado das tools: raiz, config e (a partir do P08) o banco.
 #[derive(Debug, Clone)]
@@ -171,6 +180,60 @@ impl CodeHealth {
             }
         }
     }
+
+    /// Código sem uso em Rust e Dart (shear + dart_code_linter).
+    #[tool(
+        name = "dead_code",
+        description = "Código sem uso: dependências Rust, arquivos .rs órfãos, arquivos e membros Dart sem uso."
+    )]
+    pub async fn dead_code(&self, params: Parameters<DeadCodeParams>) -> CallToolResult {
+        let ctx = self.ctx.clone();
+        let pedido = params.0;
+        let saida = tokio::task::spawn_blocking(move || tool_dead_code(&ctx, &pedido)).await;
+        match saida {
+            Ok(texto) => {
+                let corpo = texto.render(DEAD_CODE_BUDGET_TOKENS);
+                if texto.is_error() {
+                    CallToolResult::error(vec![ContentBlock::text(corpo)])
+                } else {
+                    CallToolResult::success(vec![ContentBlock::text(corpo)])
+                }
+            }
+            Err(e) => {
+                tracing::error!("pânico em dead_code: {e}");
+                CallToolResult::error(vec![ContentBlock::text(format!(
+                    "erro interno em dead_code: {e}"
+                ))])
+            }
+        }
+    }
+
+    /// Lints de clippy e dart analyze agregados por regra e arquivo.
+    #[tool(
+        name = "lint_summary",
+        description = "Resumo de lints (clippy + dart analyze): ocorrências por regra e arquivos com mais ocorrências."
+    )]
+    pub async fn lint_summary(&self, params: Parameters<LintSummaryParams>) -> CallToolResult {
+        let ctx = self.ctx.clone();
+        let pedido = params.0;
+        let saida = tokio::task::spawn_blocking(move || tool_lint_summary(&ctx, &pedido)).await;
+        match saida {
+            Ok(texto) => {
+                let corpo = texto.render(LINT_SUMMARY_BUDGET_TOKENS);
+                if texto.is_error() {
+                    CallToolResult::error(vec![ContentBlock::text(corpo)])
+                } else {
+                    CallToolResult::success(vec![ContentBlock::text(corpo)])
+                }
+            }
+            Err(e) => {
+                tracing::error!("pânico em lint_summary: {e}");
+                CallToolResult::error(vec![ContentBlock::text(format!(
+                    "erro interno em lint_summary: {e}"
+                ))])
+            }
+        }
+    }
 }
 
 #[tool_handler]
@@ -224,6 +287,31 @@ pub fn tool_health_summary_with_bins(
     scc_bin: &str,
     jscpd_bin: &str,
 ) -> ToolText {
+    tool_health_summary_completo(
+        ctx,
+        p,
+        scc_bin,
+        jscpd_bin,
+        "cargo",
+        "cargo-shear",
+        "dart",
+        None,
+    )
+}
+
+/// Variante com todos os binários injetáveis (testes herméticos do P07;
+/// `dcl_forcado = None` resolve de verdade por pacote).
+#[allow(clippy::too_many_arguments)]
+pub fn tool_health_summary_completo(
+    ctx: &Ctx,
+    p: &HealthSummaryParams,
+    scc_bin: &str,
+    jscpd_bin: &str,
+    cargo_bin: &str,
+    shear_bin: &str,
+    dart_bin: &str,
+    dcl_forcado: Option<dart_linter::DclComo>,
+) -> ToolText {
     let top_n = ctx.top_n(p.common.top_n);
     let escopo_pedido = p.common.path.as_deref();
     let abs = match ctx.root.resolve(escopo_pedido) {
@@ -241,6 +329,17 @@ pub fn tool_health_summary_with_bins(
     let cabecalho_base = format!("code-health · {nome} @ {git}\nEscopo: {escopo}");
     // A parte de duplicação não depende do `scc`: calcula antes.
     let dup = resumo_duplicacao(ctx, &abs, &rel, jscpd_bin);
+    // Lento (Rust + Dart) também não depende do `scc`.
+    let lento = coleta_lenta(
+        ctx,
+        &abs,
+        false,
+        cargo_bin,
+        shear_bin,
+        dart_bin,
+        dart_bin,
+        dcl_forcado,
+    );
     match scc::collect_with_bin(&ctx.root, &abs, &ctx.config, scc_bin) {
         Ok(mut relatorio) => {
             relatorio.files = scc::filtrar_excluidos(relatorio.files, &ctx.config.general.exclude);
@@ -252,7 +351,9 @@ pub fn tool_health_summary_with_bins(
                     .files
                     .retain(|f| f.path == escopo || f.path.starts_with(&prefixo));
             }
-            monta_health_summary(&nome, &git, &escopo, &relatorio, top_n, &ctx.root, &dup)
+            monta_health_summary(
+                &nome, &git, &escopo, &relatorio, top_n, &ctx.root, &dup, &lento,
+            )
         }
         Err(CollectError::Unavailable(motivo)) => {
             let mut cab = format!("{cabecalho_base}\nTotais por linguagem: indisponível");
@@ -260,10 +361,17 @@ pub fn tool_health_summary_with_bins(
                 cab.push('\n');
                 cab.push_str(linha);
             }
+            cab.push('\n');
+            cab.push_str(&lento.linha_sem_uso());
+            cab.push('\n');
+            cab.push_str(&lento.linha_lints());
             let mut texto = ToolText::new(cab);
             texto.push_warning(motivo);
             if let DupResumo::Aviso(m) = &dup {
                 texto.push_warning(m.clone());
+            }
+            for aviso in &lento.avisos {
+                texto.push_warning(aviso.clone());
             }
             texto
         }
@@ -420,6 +528,417 @@ fn fmt_pct_br(pct: f64) -> String {
     format!("{pct:.1}").replace('.', ",") + "%"
 }
 
+/// Dados lentos (Rust + Dart) que alimentam `health_summary`, `dead_code` e
+/// `lint_summary` (P07).
+#[derive(Debug, Default)]
+struct Lento {
+    /// Itens sem uso (Rust primeiro, depois Dart — cada coletor já ordena).
+    sem_uso: Vec<shear::DeadItem>,
+    /// Lints de clippy e `dart analyze` juntos.
+    lints: Vec<clippy::LintHit>,
+    /// Métricas por função Dart (ordenadas por complexidade).
+    funcoes: Vec<dart_linter::FnMetric>,
+    /// Avisos: coletores indisponíveis, `Stale`, sem `pub get`.
+    avisos: Vec<String>,
+}
+
+impl Lento {
+    fn linha_sem_uso(&self) -> String {
+        format!(
+            "Sem uso: {} (detalhe em dead_code)",
+            conta(self.sem_uso.len())
+        )
+    }
+
+    fn linha_lints(&self) -> String {
+        format!(
+            "Lints: {} (detalhe em lint_summary)",
+            fmt_br(self.lints.len() as u64)
+        )
+    }
+}
+
+/// Roda os coletores lentos dos workspaces/pacotes sob o escopo.
+///
+/// Cada coletor usa o cache mesmo `Stale` (com aviso de idade), salvo com
+/// `refresh = true`. Ferramenta ausente vira aviso, nunca erro.
+#[allow(clippy::too_many_arguments)]
+fn coleta_lenta(
+    ctx: &Ctx,
+    escopo_abs: &std::path::Path,
+    refresh: bool,
+    cargo_bin: &str,
+    shear_bin: &str,
+    dart_bin: &str,
+    dcl_bin: &str,
+    dcl_forcado: Option<dart_linter::DclComo>,
+) -> Lento {
+    let mut saida = Lento::default();
+    for ws in rust_ws::rust_workspaces(&ctx.root, escopo_abs, &ctx.config.general.exclude) {
+        match clippy::collect_lento(&ctx.root, &ws, &ctx.config, cargo_bin, refresh) {
+            Ok(lento) => {
+                saida.lints.extend(lento.dados.report.hits);
+                saida.avisos.extend(lento.dados.avisos);
+                saida.avisos.extend(lento.aviso_stale);
+            }
+            Err(e) => saida.avisos.push(format!("{e:#}")),
+        }
+        match shear::collect_lento(&ctx.root, &ws, &ctx.config, shear_bin, refresh) {
+            Ok(lento) => {
+                saida.sem_uso.extend(lento.dados.items);
+                saida.avisos.extend(lento.aviso_stale);
+            }
+            Err(e) => saida.avisos.push(format!("{e:#}")),
+        }
+    }
+    for pacote in dart_pkgs::dart_packages(&ctx.root, escopo_abs, &ctx.config.general.exclude) {
+        let como = dcl_forcado.unwrap_or_else(|| dart_linter::resolver(&pacote));
+        if !dart_pkgs::tem_package_config(&pacote) {
+            saida.avisos.push(format!(
+                "{} sem pub get; resultados do analisador incompletos",
+                dart_pkgs::nome_do_pacote(&pacote)
+            ));
+        }
+        match dart_analyze::collect_lento(&ctx.root, &pacote, &ctx.config, dart_bin, refresh) {
+            Ok(lento) => {
+                saida.lints.extend(lento.dados.report.hits);
+                saida.avisos.extend(lento.dados.avisos);
+                saida.avisos.extend(lento.aviso_stale);
+            }
+            Err(e) => saida.avisos.push(format!("{e:#}")),
+        }
+        match dart_linter::metricas_lento(&ctx.root, &pacote, &ctx.config, dcl_bin, como, refresh) {
+            Ok(lento) => {
+                saida.funcoes.extend(lento.dados.funcoes);
+                saida.avisos.extend(lento.aviso_stale);
+            }
+            Err(e) => saida.avisos.push(format!("{e:#}")),
+        }
+        match dart_linter::arquivos_lento(&ctx.root, &pacote, &ctx.config, dcl_bin, como, refresh) {
+            Ok(lento) => {
+                saida.sem_uso.extend(
+                    lento
+                        .dados
+                        .arquivos
+                        .into_iter()
+                        .map(|path| shear::DeadItem::UnusedDartFile { path }),
+                );
+                saida.avisos.extend(lento.aviso_stale);
+            }
+            Err(e) => saida.avisos.push(format!("{e:#}")),
+        }
+        match dart_linter::membros_lento(&ctx.root, &pacote, &ctx.config, dcl_bin, como, refresh) {
+            Ok(lento) => {
+                saida
+                    .sem_uso
+                    .extend(lento.dados.membros.into_iter().map(|m| {
+                        shear::DeadItem::UnusedDartMember {
+                            path: m.path,
+                            line: m.line,
+                            name: m.name,
+                            kind: m.kind,
+                        }
+                    }));
+                saida.avisos.extend(lento.aviso_stale);
+            }
+            Err(e) => saida.avisos.push(format!("{e:#}")),
+        }
+    }
+    saida.funcoes.sort_by(|a, b| {
+        b.cyclomatic
+            .cmp(&a.cyclomatic)
+            .then(b.lines.cmp(&a.lines))
+            .then(a.path.cmp(&b.path))
+            .then(a.line.cmp(&b.line))
+    });
+    saida
+}
+
+/// Lógica da tool `dead_code` (binários reais).
+pub fn tool_dead_code(ctx: &Ctx, p: &DeadCodeParams) -> ToolText {
+    tool_dead_code_completo(ctx, p, "cargo", "cargo-shear", "dart", "dart", None)
+}
+
+/// Variante com binários injetáveis (testes herméticos: nomes inexistentes
+/// simulam ferramentas ausentes; `dcl_bin` separado permite simular só o
+/// DCL ausente com o resto real).
+#[allow(clippy::too_many_arguments)]
+pub fn tool_dead_code_completo(
+    ctx: &Ctx,
+    p: &DeadCodeParams,
+    cargo_bin: &str,
+    shear_bin: &str,
+    dart_bin: &str,
+    dcl_bin: &str,
+    dcl_forcado: Option<dart_linter::DclComo>,
+) -> ToolText {
+    let top_n = ctx.top_n(p.common.top_n);
+    let abs = match ctx.root.resolve(p.common.path.as_deref()) {
+        Ok(a) => a,
+        Err(e) => return ToolText::error(format!("{e:#}")),
+    };
+    let nome = nome_da_raiz(ctx);
+    let git = git_resumo(&ctx.root);
+    let rel = ctx.root.rel(&abs);
+    let escopo = if rel.is_empty() {
+        "repositório inteiro".to_string()
+    } else {
+        rel
+    };
+    let lento = coleta_lenta(
+        ctx,
+        &abs,
+        p.refresh.unwrap_or(false),
+        cargo_bin,
+        shear_bin,
+        dart_bin,
+        dcl_bin,
+        dcl_forcado,
+    );
+    let mut sem_uso_rust: Vec<&shear::DeadItem> = Vec::new();
+    let mut deslocadas: Vec<&shear::DeadItem> = Vec::new();
+    let mut orfaos_rs: Vec<&shear::DeadItem> = Vec::new();
+    let mut sem_uso_dart: Vec<&shear::DeadItem> = Vec::new();
+    let mut membros_dart: Vec<&shear::DeadItem> = Vec::new();
+    for item in &lento.sem_uso {
+        match item {
+            shear::DeadItem::UnusedDependency { .. } => sem_uso_rust.push(item),
+            shear::DeadItem::MisplacedDependency { .. } => deslocadas.push(item),
+            shear::DeadItem::OrphanFile { .. } => orfaos_rs.push(item),
+            shear::DeadItem::UnusedDartFile { .. } => sem_uso_dart.push(item),
+            shear::DeadItem::UnusedDartMember { .. } => membros_dart.push(item),
+        }
+    }
+    let itens_rust: Vec<String> = sem_uso_rust
+        .iter()
+        .take(top_n)
+        .map(|i| match i {
+            shear::DeadItem::UnusedDependency { manifest, name } => format!("{manifest}: {name}"),
+            _ => unreachable!("partição"),
+        })
+        .collect();
+    let itens_deslocadas: Vec<String> = deslocadas
+        .iter()
+        .take(top_n)
+        .map(|i| match i {
+            shear::DeadItem::MisplacedDependency {
+                manifest,
+                name,
+                should_be,
+            } => format!("{manifest}: {name} → {should_be}"),
+            _ => unreachable!("partição"),
+        })
+        .collect();
+    let itens_orfaos: Vec<String> = orfaos_rs
+        .iter()
+        .take(top_n)
+        .map(|i| match i {
+            shear::DeadItem::OrphanFile { path } => path.clone(),
+            _ => unreachable!("partição"),
+        })
+        .collect();
+    let itens_dart: Vec<String> = sem_uso_dart
+        .iter()
+        .take(top_n)
+        .map(|i| match i {
+            shear::DeadItem::UnusedDartFile { path } => path.clone(),
+            _ => unreachable!("partição"),
+        })
+        .collect();
+    let itens_membros: Vec<String> = membros_dart
+        .iter()
+        .take(top_n)
+        .map(|i| match i {
+            shear::DeadItem::UnusedDartMember {
+                path,
+                line,
+                name,
+                kind,
+            } => format!("{path}:{line}: {kind} {name}"),
+            _ => unreachable!("partição"),
+        })
+        .collect();
+    let mut texto = ToolText::new(format!(
+        "code-health · {nome} @ {git}\nEscopo: {escopo}\nSem uso — {}",
+        conta(lento.sem_uso.len())
+    ));
+    texto.push_section(
+        format!(
+            "Dependências Rust sem uso ({})",
+            fmt_br(sem_uso_rust.len() as u64)
+        ),
+        itens_rust,
+    );
+    texto.push_section(
+        format!(
+            "Dependências Rust no lugar errado ({})",
+            fmt_br(deslocadas.len() as u64)
+        ),
+        itens_deslocadas,
+    );
+    texto.push_section(
+        format!(
+            "Arquivos .rs fora da árvore de módulos ({})",
+            conta(orfaos_rs.len())
+        ),
+        itens_orfaos,
+    );
+    texto.push_section(
+        format!(
+            "Arquivos Dart sem uso ({})",
+            fmt_br(sem_uso_dart.len() as u64)
+        ),
+        itens_dart,
+    );
+    texto.push_section(
+        format!(
+            "Membros Dart sem uso ({})",
+            fmt_br(membros_dart.len() as u64)
+        ),
+        itens_membros,
+    );
+    for aviso in &lento.avisos {
+        texto.push_warning(aviso.clone());
+    }
+    // O aviso de macros só faz sentido quando há o que ele explica.
+    if !sem_uso_rust.is_empty() {
+        texto.push_warning(shear::aviso_macros().to_string());
+    }
+    texto
+}
+
+/// Lógica da tool `lint_summary` (binários reais).
+pub fn tool_lint_summary(ctx: &Ctx, p: &LintSummaryParams) -> ToolText {
+    tool_lint_summary_completo(ctx, p, "cargo", "dart")
+}
+
+/// Variante com binários injetáveis (testes herméticos).
+pub fn tool_lint_summary_completo(
+    ctx: &Ctx,
+    p: &LintSummaryParams,
+    cargo_bin: &str,
+    dart_bin: &str,
+) -> ToolText {
+    let top_n = ctx.top_n(p.common.top_n);
+    let abs = match ctx.root.resolve(p.common.path.as_deref()) {
+        Ok(a) => a,
+        Err(e) => return ToolText::error(format!("{e:#}")),
+    };
+    if let Some(filtro) = p.tool.as_deref()
+        && filtro != "clippy"
+        && filtro != "dart"
+    {
+        return ToolText::error("tool deve ser \"clippy\" ou \"dart\"");
+    }
+    let nome = nome_da_raiz(ctx);
+    let git = git_resumo(&ctx.root);
+    let rel = ctx.root.rel(&abs);
+    let escopo = if rel.is_empty() {
+        "repositório inteiro".to_string()
+    } else {
+        rel
+    };
+    let quer = p.tool.as_deref();
+    let refresh = p.refresh.unwrap_or(false);
+    let mut lints: Vec<clippy::LintHit> = Vec::new();
+    let mut avisos: Vec<String> = Vec::new();
+    if quer.is_none_or(|t| t == "clippy") {
+        for ws in rust_ws::rust_workspaces(&ctx.root, &abs, &ctx.config.general.exclude) {
+            match clippy::collect_lento(&ctx.root, &ws, &ctx.config, cargo_bin, refresh) {
+                Ok(lento) => {
+                    lints.extend(lento.dados.report.hits);
+                    avisos.extend(lento.dados.avisos);
+                    avisos.extend(lento.aviso_stale);
+                }
+                Err(e) => avisos.push(format!("{e:#}")),
+            }
+        }
+    }
+    if quer.is_none_or(|t| t == "dart") {
+        for pacote in dart_pkgs::dart_packages(&ctx.root, &abs, &ctx.config.general.exclude) {
+            if !dart_pkgs::tem_package_config(&pacote) {
+                avisos.push(format!(
+                    "{} sem pub get; resultados do analisador incompletos",
+                    dart_pkgs::nome_do_pacote(&pacote)
+                ));
+            }
+            match dart_analyze::collect_lento(&ctx.root, &pacote, &ctx.config, dart_bin, refresh) {
+                Ok(lento) => {
+                    lints.extend(lento.dados.report.hits);
+                    avisos.extend(lento.dados.avisos);
+                    avisos.extend(lento.aviso_stale);
+                }
+                Err(e) => avisos.push(format!("{e:#}")),
+            }
+        }
+    }
+    let (n_clippy, n_dart) = (
+        lints.iter().filter(|h| h.tool == "clippy").count(),
+        lints.iter().filter(|h| h.tool == "dart").count(),
+    );
+    let mut por_regra: HashMap<String, usize> = HashMap::new();
+    let mut por_arquivo: HashMap<String, usize> = HashMap::new();
+    for h in &lints {
+        *por_regra.entry(mostra_regra(h)).or_default() += 1;
+        *por_arquivo.entry(h.path.clone()).or_default() += 1;
+    }
+    let mut regras: Vec<(String, usize)> = por_regra.into_iter().collect();
+    regras.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    let itens_regras: Vec<String> = regras
+        .into_iter()
+        .take(top_n)
+        .map(|(r, n)| format!("{r}  {}", fmt_br(n as u64)))
+        .collect();
+    let mut arquivos: Vec<(String, usize)> = por_arquivo.into_iter().collect();
+    arquivos.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    let itens_arquivos: Vec<String> = arquivos
+        .into_iter()
+        .take(top_n)
+        .map(|(p, n)| format!("{p}  {}", fmt_br(n as u64)))
+        .collect();
+    let mut texto = ToolText::new(format!(
+        "code-health · {nome} @ {git}\nEscopo: {escopo}\nLints — {} (clippy {} · dart {})",
+        conta_ocorrencias(lints.len()),
+        fmt_br(n_clippy as u64),
+        fmt_br(n_dart as u64)
+    ));
+    texto.push_section("Por regra", itens_regras);
+    texto.push_section("Arquivos com mais ocorrências", itens_arquivos);
+    for aviso in avisos {
+        texto.push_warning(aviso);
+    }
+    texto
+}
+
+/// `7 itens`, `1 item`: contagem com singular.
+fn conta(n: usize) -> String {
+    if n == 1 {
+        "1 item".to_string()
+    } else {
+        format!("{} itens", fmt_br(n as u64))
+    }
+}
+
+/// `312 ocorrências`, `1 ocorrência`.
+fn conta_ocorrencias(n: usize) -> String {
+    if n == 1 {
+        "1 ocorrência".to_string()
+    } else {
+        format!("{} ocorrências", fmt_br(n as u64))
+    }
+}
+
+/// Como a regra aparece no `lint_summary`: `dart:<código>` para o Dart e o
+/// próprio código para o clippy (que já começa com `clippy::`); regras do
+/// rustc ganham o prefixo `clippy:`.
+fn mostra_regra(h: &clippy::LintHit) -> String {
+    if h.rule.starts_with("clippy::") {
+        h.rule.clone()
+    } else {
+        format!("{}:{}", h.tool, h.rule)
+    }
+}
+
 /// Lógica da tool `largest_units` (binário `scc` real).
 pub fn tool_largest_units(ctx: &Ctx, p: &LargestUnitsParams) -> ToolText {
     tool_largest_units_with_bin(ctx, p, "scc")
@@ -486,7 +1005,9 @@ pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &
 ///
 /// Ponto de extensão (P04): as seções vêm de uma lista; os passos P05/P07/P08
 /// acrescentam aqui as deles (duplicação, sem uso, variação) sem mexer no
-/// resto. Hoje são as duas do `scc` mais a linha de duplicação do P05.
+/// resto. Hoje são as duas do `scc` mais a linha de duplicação do P05, as
+/// duas linhas lentas e as funções Dart do P07.
+#[allow(clippy::too_many_arguments)]
 fn monta_health_summary(
     nome: &str,
     git: &str,
@@ -495,6 +1016,7 @@ fn monta_health_summary(
     top_n: usize,
     root: &Root,
     dup: &DupResumo,
+    lento: &Lento,
 ) -> ToolText {
     // Totais por linguagem, por código (maior primeiro).
     let mut por_lang: HashMap<String, (usize, u64, u64)> = HashMap::new();
@@ -549,6 +1071,11 @@ fn monta_health_summary(
         }
         DupResumo::Aviso(motivo) => avisos_extras.push(motivo.clone()),
     }
+    cabecalho.push('\n');
+    cabecalho.push_str(&lento.linha_sem_uso());
+    cabecalho.push('\n');
+    cabecalho.push_str(&lento.linha_lints());
+    avisos_extras.extend(lento.avisos.iter().cloned());
     let mut texto = ToolText::new(cabecalho);
     // Listas ranqueadas (cortáveis pelo orçamento).
     let mut maiores = relatorio.files.clone();
@@ -583,13 +1110,31 @@ fn monta_health_summary(
         })
         .collect();
     // Ponto de extensão: cada tupla vira uma seção numerada do `ToolText`.
-    let secoes: Vec<(&str, Vec<String>)> = vec![
+    let mut secoes: Vec<(&str, Vec<String>)> = vec![
         ("Maiores arquivos (código)", itens_maiores),
         (
             "Mais complexos (complexidade scc; não compare entre linguagens)",
             itens_complexos,
         ),
     ];
+    // P07: top 5 fixo (não segue `top_n`), só quando há funções.
+    if !lento.funcoes.is_empty() {
+        let itens_funcoes: Vec<String> = lento
+            .funcoes
+            .iter()
+            .take(5)
+            .map(|f| {
+                format!(
+                    "{}:{}: {} (ciclomática {})",
+                    f.path,
+                    f.line,
+                    f.name,
+                    fmt_br(f.cyclomatic as u64)
+                )
+            })
+            .collect();
+        secoes.push(("Funções Dart mais complexas", itens_funcoes));
+    }
     for (titulo, itens) in secoes {
         texto.push_section(titulo, itens);
     }
@@ -793,5 +1338,129 @@ mod tests {
         assert_eq!(fmt_pct_br(3.766), "3,8%");
         assert_eq!(fmt_pct_br(0.4287), "0,4%");
         assert_eq!(fmt_pct_br(0.0), "0,0%");
+    }
+
+    /// Critério 6 (parte hermética): sem nenhuma ferramenta (bins falsos, o
+    /// equivalente a um `PATH` só com `git`), todas as tools devolvem
+    /// avisos em vez de erro.
+    #[test]
+    fn sem_nenhuma_ferramenta_tudo_vira_aviso() {
+        use super::super::params::{DeadCodeParams, LintSummaryParams};
+        let (tmp, ctx) = ctx_tmp();
+        // Workspaces falsos para os coletores tentarem rodar (e falharem no
+        // bin inexistente, o equivalente hermético a um `PATH` sem eles).
+        std::fs::create_dir_all(tmp.path().join("rust")).unwrap();
+        std::fs::write(
+            tmp.path().join("rust/Cargo.toml"),
+            "[package]\nname = \"x\"\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(tmp.path().join("dart")).unwrap();
+        std::fs::write(tmp.path().join("dart/pubspec.yaml"), "name: y\n").unwrap();
+        let comum = || super::super::params::Common {
+            path: None,
+            top_n: None,
+        };
+        let falso = "code-health-programa-que-nao-existe-xyz";
+
+        let texto = tool_health_summary_completo(
+            &ctx,
+            &HealthSummaryParams { common: comum() },
+            falso,
+            falso,
+            falso,
+            falso,
+            falso,
+            Some(dart_linter::DclComo::Global),
+        );
+        assert!(!texto.is_error());
+        let corpo = texto.render(HEALTH_SUMMARY_BUDGET_TOKENS);
+        assert!(corpo.contains("scc não disponível"), "{corpo}");
+        assert!(corpo.contains("jscpd não disponível"), "{corpo}");
+        assert!(corpo.contains("Sem uso: 0 itens"), "{corpo}");
+        assert!(corpo.contains("Lints: 0"), "{corpo}");
+
+        let texto = tool_largest_units_with_bin(
+            &ctx,
+            &LargestUnitsParams {
+                common: comum(),
+                kind: None,
+                lang: None,
+            },
+            falso,
+        );
+        assert!(!texto.is_error());
+        assert!(
+            texto
+                .render(LARGEST_UNITS_BUDGET_TOKENS)
+                .contains("scc não disponível")
+        );
+
+        let texto = tool_duplicates_literal_with_bin(
+            &ctx,
+            &DuplicatesLiteralParams {
+                common: comum(),
+                min_tokens: None,
+                lang: None,
+            },
+            falso,
+        );
+        assert!(!texto.is_error());
+
+        let texto = tool_dead_code_completo(
+            &ctx,
+            &DeadCodeParams {
+                common: comum(),
+                refresh: None,
+            },
+            falso,
+            falso,
+            falso,
+            falso,
+            Some(dart_linter::DclComo::Global),
+        );
+        assert!(!texto.is_error());
+        let corpo = texto.render(DEAD_CODE_BUDGET_TOKENS);
+        assert!(corpo.contains("Sem uso — 0 itens"), "{corpo}");
+        assert!(corpo.contains("não disponível"), "{corpo}");
+
+        let texto = tool_lint_summary_completo(
+            &ctx,
+            &LintSummaryParams {
+                common: comum(),
+                refresh: None,
+                tool: None,
+            },
+            falso,
+            falso,
+        );
+        assert!(!texto.is_error());
+        let corpo = texto.render(LINT_SUMMARY_BUDGET_TOKENS);
+        assert!(corpo.contains("Lints — 0 ocorrências"), "{corpo}");
+        assert!(corpo.contains("não disponível"), "{corpo}");
+    }
+
+    #[test]
+    fn lint_summary_tool_invalido_e_erro() {
+        use super::super::params::LintSummaryParams;
+        let (_tmp, ctx) = ctx_tmp();
+        let texto = tool_lint_summary(
+            &ctx,
+            &LintSummaryParams {
+                common: super::super::params::Common {
+                    path: None,
+                    top_n: None,
+                },
+                refresh: None,
+                tool: Some("rustc".to_string()),
+            },
+        );
+        assert!(texto.is_error());
+        assert!(
+            texto
+                .render(LINT_SUMMARY_BUDGET_TOKENS)
+                .contains("tool deve ser"),
+            "sem mensagem de tool inválida"
+        );
     }
 }

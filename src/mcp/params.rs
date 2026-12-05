@@ -35,6 +35,28 @@ pub struct DuplicatesLiteralParams {
     pub lang: Option<String>,
 }
 
+/// Parâmetros da tool `dead_code`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct DeadCodeParams {
+    #[serde(flatten)]
+    pub common: Common,
+    /// `true` roda os coletores de novo e regrava o cache; senão, usa o
+    /// cache mesmo `Stale` (com aviso de idade).
+    pub refresh: Option<bool>,
+}
+
+/// Parâmetros da tool `lint_summary`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct LintSummaryParams {
+    #[serde(flatten)]
+    pub common: Common,
+    /// `true` roda os coletores de novo e regrava o cache; senão, usa o
+    /// cache mesmo `Stale` (com aviso de idade).
+    pub refresh: Option<bool>,
+    /// Filtra por coletor: `"clippy"` ou `"dart"`.
+    pub tool: Option<String>,
+}
+
 /// Parâmetros da tool `largest_units`.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 pub struct LargestUnitsParams {
@@ -82,5 +104,22 @@ mod tests {
         for campo in ["path", "top_n", "min_tokens", "lang"] {
             assert!(props.get(campo).is_some(), "sem {campo}: {json}");
         }
+    }
+
+    #[test]
+    fn dead_code_e_lint_summary_tem_refresh() {
+        for schema in [
+            schemars::schema_for!(DeadCodeParams),
+            schemars::schema_for!(LintSummaryParams),
+        ] {
+            let json = serde_json::to_value(&schema).unwrap();
+            let props = json.get("properties").expect("sem properties");
+            for campo in ["path", "top_n", "refresh"] {
+                assert!(props.get(campo).is_some(), "sem {campo}: {json}");
+            }
+        }
+        let json = serde_json::to_value(schemars::schema_for!(LintSummaryParams)).unwrap();
+        let props = json.get("properties").expect("sem properties");
+        assert!(props.get("tool").is_some(), "sem tool: {json}");
     }
 }

@@ -79,6 +79,16 @@ pub struct TrendParams {
     /// Quantos snapshots (padrão: 10).
     pub last_n: Option<usize>,
 }
+/// Parâmetros da tool `hotspots`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct HotspotsParams {
+    #[serde(flatten)]
+    pub common: Common,
+    /// Janela de churn: `90d`, `12w`, `6m`, `1y` (padrão: hotspots.since).
+    pub since: Option<String>,
+    /// Filtra por linguagem do scc (ex.: `dart`, `rust`).
+    pub lang: Option<String>,
+}
 /// Parâmetros da tool `largest_units`.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 pub struct LargestUnitsParams {
@@ -106,6 +116,15 @@ mod tests {
             .unwrap_or_else(|| panic!("sem properties: {json}"));
         assert!(props.get("path").is_some(), "sem path: {json}");
         assert!(props.get("top_n").is_some(), "sem top_n: {json}");
+    }
+
+    #[test]
+    fn hotspots_tem_since_e_lang() {
+        let json = serde_json::to_value(schemars::schema_for!(HotspotsParams)).unwrap();
+        let props = json.get("properties").expect("sem properties");
+        for campo in ["path", "top_n", "since", "lang"] {
+            assert!(props.get(campo).is_some(), "sem {campo}: {json}");
+        }
     }
 
     #[test]

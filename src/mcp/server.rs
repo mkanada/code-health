@@ -10,12 +10,13 @@ use rmcp::{
 };
 
 use super::params::{
-    DeadCodeParams, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams,
-    LintSummaryParams, PingParams, SnapshotParams, TrendParams,
+    DeadCodeParams, DuplicatesLiteralParams, HealthSummaryParams, HotspotsParams,
+    LargestUnitsParams, LintSummaryParams, PingParams, SnapshotParams, TrendParams,
 };
 use crate::{
     collectors::{
-        cache, clippy, dart_analyze, dart_linter, dart_pkgs,
+        cache, clippy, dart_analyze, dart_linter, dart_pkgs, exclude,
+        git::{self, Churn},
         jscpd::{self, JscpdReport},
         rust_ws,
         scc::{self, CollectError, Packages, SccReport},
@@ -44,6 +45,8 @@ pub const LINT_SUMMARY_BUDGET_TOKENS: usize = 1000;
 pub const SNAPSHOT_BUDGET_TOKENS: usize = 200;
 /// Teto de tokens da tool `trend` (tabela da especificação).
 pub const TREND_BUDGET_TOKENS: usize = 500;
+/// Teto de tokens da tool `hotspots` (tabela da especificação).
+pub const HOTSPOTS_BUDGET_TOKENS: usize = 1000;
 
 /// Contexto compartilhado das tools: raiz, config e (a partir do P08) o banco.
 #[derive(Debug, Clone)]
@@ -289,6 +292,33 @@ impl CodeHealth {
                 tracing::error!("pânico em trend: {e}");
                 CallToolResult::error(vec![ContentBlock::text(format!(
                     "erro interno em trend: {e}"
+                ))])
+            }
+        }
+    }
+
+    /// Arquivos ordenados por complexidade × churn (git).
+    #[tool(
+        name = "hotspots",
+        description = "Arquivos ordenados por complexidade × frequência de alteração (churn do git)."
+    )]
+    pub async fn hotspots(&self, params: Parameters<HotspotsParams>) -> CallToolResult {
+        let ctx = self.ctx.clone();
+        let pedido = params.0;
+        let saida = tokio::task::spawn_blocking(move || tool_hotspots(&ctx, &pedido)).await;
+        match saida {
+            Ok(texto) => {
+                let corpo = texto.render(HOTSPOTS_BUDGET_TOKENS);
+                if texto.is_error() {
+                    CallToolResult::error(vec![ContentBlock::text(corpo)])
+                } else {
+                    CallToolResult::success(vec![ContentBlock::text(corpo)])
+                }
+            }
+            Err(e) => {
+                tracing::error!("pânico em hotspots: {e}");
+                CallToolResult::error(vec![ContentBlock::text(format!(
+                    "erro interno em hotspots: {e}"
                 ))])
             }
         }
@@ -994,6 +1024,7 @@ pub fn tool_snapshot(ctx: &Ctx, p: &SnapshotParams) -> ToolText {
         "cargo-shear",
         "dart",
         "dart",
+        "git",
         None,
     )
 }
@@ -1010,6 +1041,7 @@ pub fn tool_snapshot_completo(
     shear_bin: &str,
     dart_bin: &str,
     dcl_bin: &str,
+    git_bin: &str,
     dcl_forcado: Option<dart_linter::DclComo>,
 ) -> ToolText {
     let inicio = std::time::Instant::now();
@@ -1054,7 +1086,23 @@ pub fn tool_snapshot_completo(
         dcl_forcado,
     );
     avisos.extend(lento.avisos.iter().cloned());
-    let metricas = monta_metricas(&ctx.root, scc_rel.as_ref(), jscpd_rel.as_ref(), &lento);
+    // Churn da janela do config (P09; repo inteiro, como o resto do snapshot).
+    let mut churn: HashMap<String, Churn> =
+        match relatorio_git(ctx, raiz, "", &ctx.config.hotspots.since, git_bin) {
+            Ok(c) => c,
+            Err(git::CollectError::Unavailable(motivo)) => {
+                avisos.push(motivo);
+                HashMap::new()
+            }
+        };
+    churn.retain(|p, _| !exclude::excluido_por(p, &ctx.config.general.exclude));
+    let metricas = monta_metricas(
+        &ctx.root,
+        scc_rel.as_ref(),
+        jscpd_rel.as_ref(),
+        &lento,
+        &churn,
+    );
     let mut loja = match Store::open(&ctx.root) {
         Ok(l) => l,
         Err(e) => return ToolText::error(format!("histórico indisponível: {e:#}")),
@@ -1111,6 +1159,7 @@ fn monta_metricas(
     scc_rel: Option<&SccReport>,
     jscpd_rel: Option<&JscpdReport>,
     lento: &Lento,
+    churn: &HashMap<String, Churn>,
 ) -> Vec<Metrica> {
     let mut metricas = Vec::new();
     if let Some(rel) = scc_rel {
@@ -1227,6 +1276,29 @@ fn monta_metricas(
         "dead_items",
         lento.sem_uso.len() as f64,
     ));
+    // Churn (P09): `churn_commits` por arquivo (só os 50 maiores) e o score
+    // do primeiro hotspot no escopo `repo`.
+    if !churn.is_empty() {
+        let mut por_commits: Vec<(&String, &Churn)> = churn.iter().collect();
+        por_commits.sort_by(|a, b| b.1.commits.cmp(&a.1.commits).then(a.0.cmp(b.0)));
+        for (path, c) in por_commits.into_iter().take(50) {
+            metricas.push(Metrica::nova(
+                "file",
+                path,
+                "churn_commits",
+                c.commits as f64,
+            ));
+        }
+    }
+    if let Some(rel) = scc_rel
+        && !churn.is_empty()
+        && let Some(top) = git::hotspots(&rel.files, churn)
+            .into_iter()
+            .map(|h| h.score)
+            .max_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal))
+    {
+        metricas.push(Metrica::nova("repo", ".", "hotspot_top", top));
+    }
     metricas
 }
 
@@ -1317,6 +1389,149 @@ pub fn tool_trend(ctx: &Ctx, p: &TrendParams) -> ToolText {
     ToolText::new(corpo)
 }
 
+/// Lógica da tool `hotspots` (binários reais).
+pub fn tool_hotspots(ctx: &Ctx, p: &HotspotsParams) -> ToolText {
+    tool_hotspots_completo(ctx, p, "scc", "git")
+}
+
+/// Variante com binários injetáveis (testes herméticos).
+pub fn tool_hotspots_completo(
+    ctx: &Ctx,
+    p: &HotspotsParams,
+    scc_bin: &str,
+    git_bin: &str,
+) -> ToolText {
+    let top_n = ctx.top_n(p.common.top_n);
+    let abs = match ctx.root.resolve(p.common.path.as_deref()) {
+        Ok(a) => a,
+        Err(e) => return ToolText::error(format!("{e:#}")),
+    };
+    let nome = nome_da_raiz(ctx);
+    let git = git_resumo(&ctx.root);
+    let rel = ctx.root.rel(&abs);
+    let escopo = if rel.is_empty() {
+        "repositório inteiro".to_string()
+    } else {
+        rel.clone()
+    };
+    let cabecalho_base = format!("code-health · {nome} @ {git}\nEscopo: {escopo}");
+    let since_txt = p
+        .since
+        .as_deref()
+        .unwrap_or(ctx.config.hotspots.since.as_str());
+    let dias = match git::dias_de_since(since_txt) {
+        Ok(d) => d,
+        Err(m) => return ToolText::error(m),
+    };
+    let cab =
+        format!("{cabecalho_base}\nHotspots (complexidade × alterações, últimos {dias} dias)");
+    let churn = match relatorio_git(ctx, &abs, &rel, since_txt, git_bin) {
+        Ok(c) => c,
+        Err(git::CollectError::Unavailable(motivo)) => {
+            let mut texto = ToolText::new(cab);
+            texto.push_warning(motivo);
+            return texto;
+        }
+    };
+    match scc::collect_with_bin(&ctx.root, &abs, &ctx.config, scc_bin) {
+        Ok(mut relatorio) => {
+            relatorio.files = scc::filtrar_excluidos(relatorio.files, &ctx.config.general.exclude);
+            if !escopo_is_raiz(&escopo) {
+                let prefixo = format!("{escopo}/");
+                relatorio
+                    .files
+                    .retain(|f| f.path == escopo || f.path.starts_with(&prefixo));
+            }
+            if let Some(filtro) = p.lang.as_deref() {
+                let quer = filtro.to_lowercase();
+                relatorio.files.retain(|f| f.lang.to_lowercase() == quer);
+            }
+            let pontos = git::hotspots(&relatorio.files, &churn);
+            if pontos.is_empty() {
+                return ToolText::new(format!("{cab}\nnenhum arquivo com 2+ commits no período"));
+            }
+            // `hotspots` sai ordenado por (lang, score); cada linguagem
+            // recebe `top_n` itens (o `render` corta o resto no teto).
+            let mut texto = ToolText::new(cab);
+            let mut lang_atual: Option<String> = None;
+            let mut itens: Vec<String> = Vec::new();
+            let descarrega = |texto: &mut ToolText, lang: String, itens: Vec<String>| {
+                let mut cortados = itens;
+                cortados.truncate(top_n);
+                texto.push_section(lang, cortados);
+            };
+            for h in pontos {
+                if lang_atual.as_deref() != Some(h.lang.as_str()) {
+                    if let Some(lang) = lang_atual.take() {
+                        descarrega(&mut texto, lang, std::mem::take(&mut itens));
+                    }
+                    lang_atual = Some(h.lang.clone());
+                }
+                if itens.len() < top_n {
+                    itens.push(format!(
+                        "{}  complex. {} · {} commits · +{}/-{} · score {}",
+                        h.path,
+                        fmt_br(h.complexity),
+                        fmt_br(h.commits as u64),
+                        fmt_br(h.added),
+                        fmt_br(h.deleted),
+                        fmt_score(h.score),
+                    ));
+                }
+            }
+            if let Some(lang) = lang_atual.take() {
+                descarrega(&mut texto, lang, itens);
+            }
+            texto
+        }
+        Err(CollectError::Unavailable(motivo)) => {
+            let mut texto = ToolText::new(cab);
+            texto.push_warning(motivo);
+            texto
+        }
+    }
+}
+
+/// Churn com cache (coletor `fast`: roda de novo se não `Fresh`).
+///
+/// A chave inclui o `since` (e o escopo), como manda o passo.
+fn relatorio_git(
+    ctx: &Ctx,
+    escopo_abs: &std::path::Path,
+    escopo_rel: &str,
+    since: &str,
+    bin: &str,
+) -> Result<HashMap<String, Churn>, git::CollectError> {
+    let params = serde_json::json!({"since": since, "scope": escopo_rel});
+    let chave = cache::chave(escopo_rel, &params);
+    if let Some(leitura) = cache::ler::<Vec<Churn>>(&ctx.root, "git", &chave)
+        && leitura.frescor.is_fresh()
+    {
+        return Ok(leitura
+            .dados
+            .into_iter()
+            .map(|c| (c.path.clone(), c))
+            .collect());
+    }
+    let inicio = std::time::Instant::now();
+    let head = cache::head_atual(&ctx.root);
+    let worktree = cache::worktree_atual(&ctx.root);
+    let churn = git::collect_with_bin(&ctx.root, escopo_abs, &ctx.config, since, bin)?;
+    if let Err(e) = cache::gravar(
+        &ctx.root,
+        "git",
+        &chave,
+        &params,
+        &head,
+        &worktree,
+        inicio.elapsed().as_millis() as u64,
+        &churn,
+    ) {
+        tracing::warn!("cache do git não gravado: {e:#}");
+    }
+    Ok(churn.into_iter().map(|c| (c.path.clone(), c)).collect())
+}
+
 /// Nome do escopo para a mensagem de `sem dados`: `(lang Rust)`.
 fn nome_para_titulo(scope: &str, nome: &str) -> String {
     if scope == "repo" {
@@ -1347,6 +1562,11 @@ fn fmt_valor(v: f64) -> String {
     } else {
         format!("{v:.1}").replace('.', ",")
     }
+}
+
+/// Score de hotspot: `0,93` (duas casas, vírgula brasileira).
+fn fmt_score(s: f64) -> String {
+    format!("{s:.2}").replace('.', ",")
 }
 
 /// Variação do `health_summary`: valores do snapshot anterior + id e idade.
@@ -1509,7 +1729,7 @@ pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &
     let escopo = if rel.is_empty() {
         "repositório inteiro".to_string()
     } else {
-        rel
+        rel.clone()
     };
     let cabecalho_base = format!("code-health · {nome} @ {git}\nEscopo: {escopo}");
     match scc::collect_with_bin(&ctx.root, &abs, &ctx.config, scc_bin) {
@@ -1525,6 +1745,16 @@ pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &
                 let quer = filtro.to_lowercase();
                 relatorio.files.retain(|f| f.lang.to_lowercase() == quer);
             }
+            // Churn da janela do config (P09); sem git, zeros + aviso.
+            let mut avisos_churn = Vec::new();
+            let churn: HashMap<String, Churn> =
+                match relatorio_git(ctx, &abs, &rel, &ctx.config.hotspots.since, "git") {
+                    Ok(c) => c,
+                    Err(git::CollectError::Unavailable(m)) => {
+                        avisos_churn.push(m);
+                        HashMap::new()
+                    }
+                };
             let mut ordenados = relatorio.files;
             ordenados.sort_by(|a, b| {
                 b.code
@@ -1535,10 +1765,22 @@ pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &
             let itens: Vec<String> = ordenados
                 .into_iter()
                 .take(top_n)
-                .map(|f| format!("{}  {}  {}", f.path, fmt_br(f.code), fmt_br(f.complexity)))
+                .map(|f| {
+                    let commits = churn.get(&f.path).map(|c| c.commits as u64).unwrap_or(0);
+                    format!(
+                        "{}  {}  {}  {}",
+                        f.path,
+                        fmt_br(f.code),
+                        fmt_br(f.complexity),
+                        fmt_br(commits),
+                    )
+                })
                 .collect();
             let mut texto = ToolText::new(cabecalho_base);
-            texto.push_section("Maiores arquivos (código, complexidade)", itens);
+            texto.push_section("Maiores arquivos (código, complexidade, commits)", itens);
+            for aviso in avisos_churn {
+                texto.push_warning(aviso);
+            }
             texto
         }
         Err(CollectError::Unavailable(motivo)) => {

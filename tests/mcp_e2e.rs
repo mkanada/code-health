@@ -194,6 +194,7 @@ fn conversa_completa() {
         "lint_summary",
         "snapshot",
         "trend",
+        "hotspots",
     ] {
         assert!(nomes.contains(&esperado), "sem tool {esperado}: {nomes:?}");
     }
@@ -362,6 +363,7 @@ fn path_minimo_tudo_vira_aviso() {
         "dead_code",
         "lint_summary",
         "snapshot",
+        "hotspots",
     ] {
         let resp = sessao.chama(
             "tools/call",

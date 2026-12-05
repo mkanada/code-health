@@ -4,6 +4,7 @@ pub mod dart_analyze;
 pub mod dart_linter;
 pub mod dart_pkgs;
 pub mod exclude;
+pub mod git;
 pub mod jscpd;
 pub mod rust_ws;
 pub mod scc;

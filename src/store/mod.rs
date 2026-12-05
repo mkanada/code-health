@@ -358,6 +358,32 @@ impl Store {
         }))
     }
 
+    /// Todos os vetores de um modelo (`hash → vetor`), para o
+    /// todos-contra-todos do P12/P13 (a `dim` fica implícita; pares com
+    /// dims diferentes são pulados pelo chamador).
+    pub fn vetores_modelo(
+        &self,
+        model: &str,
+    ) -> anyhow::Result<std::collections::HashMap<String, Vec<f32>>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT hash, vector FROM embeddings WHERE model = ?1")?;
+        let linhas = stmt.query_map(rusqlite::params![model], |l| {
+            let hash: String = l.get(0)?;
+            let bytes: Vec<u8> = l.get(1)?;
+            Ok((hash, bytes))
+        })?;
+        let mut mapa = std::collections::HashMap::new();
+        for linha in linhas {
+            let (hash, bytes) = linha?;
+            let (inteiros, resto) = bytes.as_chunks::<4>();
+            debug_assert!(resto.is_empty(), "BLOB de vetor quebrado");
+            let nums = inteiros.iter().map(|c| f32::from_le_bytes(*c)).collect();
+            mapa.insert(hash, nums);
+        }
+        Ok(mapa)
+    }
+
     /// Por `(modelo, dim)`: quantos vetores e quantos bytes de BLOB.
     pub fn resumo_vetores(&self) -> anyhow::Result<Vec<ResumoVetores>> {
         let mut stmt = self.conn.prepare(

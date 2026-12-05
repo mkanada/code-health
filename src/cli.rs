@@ -45,9 +45,34 @@ pub enum Command {
     },
     /// Calibração semântica (P12).
     Calibrate {
-        /// Argumentos da calibração (detalhes no P12).
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
+        #[command(subcommand)]
+        cmd: CalibrateCmd,
+    },
+}
+
+/// Subcomandos de `calibrate` (P12): gera a amostra ou pontua os rótulos.
+#[derive(Subcommand, Debug)]
+pub enum CalibrateCmd {
+    /// Sorteia pares estratificados por similaridade para rotular.
+    Sample {
+        /// Modelo do Ollama (ex.: `unclemusclez/jina-embeddings-v2-base-code`).
+        #[arg(long)]
+        model: String,
+        /// Linguagem: `dart` ou `rust` (padrão: todas).
+        #[arg(long)]
+        lang: Option<String>,
+        /// Quantos pares sortear (padrão: 40).
+        #[arg(long, default_value_t = 40)]
+        pairs: usize,
+        /// Arquivo de saída (padrão: `docs/calibracao/<modelo>-<lang>.md`).
+        #[arg(long)]
+        out: Option<String>,
+    },
+    /// Pontua o arquivo rotulado e sugere o limiar.
+    Score {
+        /// Arquivo Markdown gerado pelo `sample`, já rotulado.
+        #[arg(long)]
+        labels: String,
     },
 }
 
@@ -170,6 +195,18 @@ mod tests {
             assert!(
                 ajuda_report.contains(nome),
                 "report sem {nome}:\n{ajuda_report}"
+            );
+        }
+        let mut cal = Cli::command();
+        let ajuda_cal = cal
+            .find_subcommand_mut("calibrate")
+            .expect("sem calibrate")
+            .render_help()
+            .to_string();
+        for nome in ["sample", "score"] {
+            assert!(
+                ajuda_cal.contains(nome),
+                "calibrate sem {nome}:\n{ajuda_cal}"
             );
         }
     }

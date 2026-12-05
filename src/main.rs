@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 use code_health::{
-    cli::{Cli, Command, ReportTool},
+    cli::{CalibrateCmd, Cli, Command, ReportTool},
     collectors::{clippy, jscpd, rust_ws, scc, shear},
     config::Config,
     mcp::params::{
@@ -39,7 +39,7 @@ async fn main() {
         Command::Report { tool } => cmd_report(&raiz, &config, tool),
         Command::Check { .. } => ainda_nao("P14"),
         Command::Snapshot { label } => cmd_snapshot(&raiz, &config, label),
-        Command::Calibrate { .. } => ainda_nao("P12"),
+        Command::Calibrate { cmd } => cmd_calibrate(&raiz, &config, cmd),
     };
     std::process::exit(codigo);
 }
@@ -632,6 +632,45 @@ fn cmd_snapshot(raiz: &Root, config: &Config, label: &Option<String>) -> i32 {
         &texto.render(code_health::mcp::SNAPSHOT_BUDGET_TOKENS),
         texto.is_error(),
     )
+}
+
+/// `calibrate sample|score` (P12). O `sample` usa o cliente blocking do
+/// Ollama e roda num thread dedicado, como o `snapshot`.
+fn cmd_calibrate(raiz: &Root, config: &Config, cmd: &CalibrateCmd) -> i32 {
+    match cmd {
+        CalibrateCmd::Score { labels } => code_health::semantic::calibrate::cmd_score(labels),
+        CalibrateCmd::Sample {
+            model,
+            lang,
+            pairs,
+            out,
+        } => {
+            let ctx_root = raiz.clone();
+            let ctx_config = config.clone();
+            let model = model.clone();
+            let lang = lang.clone();
+            let out = out.clone();
+            let pares = *pairs;
+            match std::thread::spawn(move || {
+                code_health::semantic::calibrate::cmd_sample(
+                    &ctx_root,
+                    &ctx_config,
+                    &model,
+                    lang.as_deref(),
+                    pares,
+                    out.as_deref(),
+                )
+            })
+            .join()
+            {
+                Ok(c) => c,
+                Err(_) => {
+                    eprintln!("calibração interrompida por pânico");
+                    1
+                }
+            }
+        }
+    }
 }
 
 /// Texto no stdout + saída 0; erro no stderr + saída 1 (stdout vazio).

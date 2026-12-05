@@ -65,18 +65,99 @@ fn duplicates_literal_rejeita_path_fora_da_raiz() {
 }
 
 #[test]
-fn outros_comandos_ainda_nao_implementados() {
-    for (args, passo) in [(vec!["check"], "P14"), (vec!["calibrate"], "P12")] {
-        let saida = binario().args(&args).output().expect("spawn");
-        assert_eq!(saida.status.code(), Some(1), "args {args:?}");
-        let stdout = String::from_utf8_lossy(&saida.stdout);
-        let stderr = String::from_utf8_lossy(&saida.stderr);
-        assert!(stdout.is_empty(), "stdout com {args:?}: {stdout:?}");
-        assert!(
-            stderr.contains(passo),
-            "stderr sem {passo} para {args:?}: {stderr:?}"
-        );
-    }
+fn check_ainda_nao_implementado() {
+    let saida = binario().args(["check"]).output().expect("spawn");
+    assert_eq!(saida.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&saida.stdout);
+    let stderr = String::from_utf8_lossy(&saida.stderr);
+    assert!(stdout.is_empty(), "stdout: {stdout:?}");
+    assert!(stderr.contains("P14"), "stderr sem P14: {stderr:?}");
+}
+
+#[test]
+fn calibrate_valida_args_sem_rede() {
+    // Sem subcomando: o clap sai 2.
+    let saida = binario().args(["calibrate"]).output().expect("spawn");
+    assert_eq!(saida.status.code(), Some(2), "{saida:?}");
+    // Modelo vazio: sai 1 antes de tocar em rede ou banco.
+    let saida = binario()
+        .args(["calibrate", "sample", "--model", ""])
+        .output()
+        .expect("spawn");
+    assert_eq!(saida.status.code(), Some(1));
+    // Linguagem inválida: sai 1 sem precisar do Ollama.
+    let saida = binario()
+        .args(["calibrate", "sample", "--model", "m", "--lang", "go"])
+        .output()
+        .expect("spawn");
+    assert_eq!(saida.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&saida.stderr);
+    assert!(stderr.contains("--lang"), "stderr: {stderr:?}");
+    // Arquivo de rótulos inexistente: sai 1.
+    let saida = binario()
+        .args([
+            "calibrate",
+            "score",
+            "--labels",
+            "arquivo-que-nao-existe.md",
+        ])
+        .output()
+        .expect("spawn");
+    assert_eq!(saida.status.code(), Some(1));
+}
+
+/// `calibrate score` ponta a ponta com um Markdown feito à mão (sem rede).
+#[test]
+fn calibrate_score_sugere_limiar() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let arquivo = tmp.path().join("rotulos.md");
+    std::fs::write(
+        &arquivo,
+        "# Calibração\n\
+         \n\
+         ## Par 1\n\
+         rótulo: dup\n\
+         A: a.rs:1 · f · `fn f()`\n\
+         ```rust\nx\n```\n\
+         B: b.rs:1 · g · `fn g()`\n\
+         ```rust\ny\n```\n\
+         <!-- sim=0.9900 a=h1 b=h2 -->\n\
+         \n\
+         ## Par 2\n\
+         rótulo: dup\n\
+         A: a.rs:9 · f · `fn f()`\n\
+         ```rust\nx\n```\n\
+         B: b.rs:9 · g · `fn g()`\n\
+         ```rust\ny\n```\n\
+         <!-- sim=0.9600 a=h3 b=h4 -->\n\
+         \n\
+         ## Par 3\n\
+         rótulo: parecido\n\
+         A: a.rs:20 · f · `fn f()`\n\
+         ```rust\nx\n```\n\
+         B: b.rs:20 · g · `fn g()`\n\
+         ```rust\ny\n```\n\
+         <!-- sim=0.9100 a=h5 b=h6 -->\n\
+         \n\
+         ## Par 4\n\
+         rótulo: ?\n\
+         A: a.rs:30 · f · `fn f()`\n\
+         ```rust\nx\n```\n\
+         B: b.rs:30 · g · `fn g()`\n\
+         ```rust\ny\n```\n\
+         <!-- sim=0.8600 a=h7 b=h8 -->\n",
+    )
+    .expect("write");
+    let saida = binario()
+        .args(["calibrate", "score", "--labels"])
+        .arg(&arquivo)
+        .output()
+        .expect("spawn");
+    assert_eq!(saida.status.code(), Some(0), "{saida:?}");
+    let stdout = String::from_utf8_lossy(&saida.stdout).into_owned();
+    assert!(stdout.contains("3 rotulados"), "{stdout}");
+    assert!(stdout.contains("1 sem resposta"), "{stdout}");
+    assert!(stdout.contains("sugestão: limiar 0,92"), "{stdout}");
 }
 
 /// `snapshot [--label]` grava no SQLite e sai 0 (P08).

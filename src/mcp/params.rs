@@ -17,6 +17,24 @@ pub struct PingParams {
     pub common: Common,
 }
 
+/// Parâmetros da tool `health_summary`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct HealthSummaryParams {
+    #[serde(flatten)]
+    pub common: Common,
+}
+
+/// Parâmetros da tool `largest_units`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct LargestUnitsParams {
+    #[serde(flatten)]
+    pub common: Common,
+    /// O que ranquear: `file` (único suportado no P04) ou `function` (P10).
+    pub kind: Option<String>,
+    /// Filtra por linguagem do scc (ex.: `dart`, `rust`).
+    pub lang: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -33,5 +51,15 @@ mod tests {
             .unwrap_or_else(|| panic!("sem properties: {json}"));
         assert!(props.get("path").is_some(), "sem path: {json}");
         assert!(props.get("top_n").is_some(), "sem top_n: {json}");
+    }
+
+    #[test]
+    fn largest_units_tem_kind_e_lang() {
+        let schema = schemars::schema_for!(LargestUnitsParams);
+        let json = serde_json::to_value(&schema).unwrap();
+        let props = json.get("properties").expect("sem properties");
+        for campo in ["path", "top_n", "kind", "lang"] {
+            assert!(props.get(campo).is_some(), "sem {campo}: {json}");
+        }
     }
 }

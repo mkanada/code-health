@@ -8,6 +8,9 @@
 /// Avisos:
 /// aviso: jscpd não disponível (não instalado)
 /// ```
+///
+/// Números grandes saem com separador de milhar `.` (formato brasileiro);
+/// use [`fmt_br`] para isso.
 pub struct ToolText {
     cabecalho: String,
     secoes: Vec<Secao>,
@@ -134,6 +137,20 @@ impl ToolText {
     }
 }
 
+/// Formata inteiro com separador de milhar `.` (formato brasileiro).
+pub fn fmt_br(n: u64) -> String {
+    let digitos = n.to_string();
+    let mut saida = String::with_capacity(digitos.len() + digitos.len() / 3);
+    let resto = digitos.len() % 3;
+    for (i, c) in digitos.chars().enumerate() {
+        if i > 0 && (i as isize - resto as isize) % 3 == 0 {
+            saida.push('.');
+        }
+        saida.push(c);
+    }
+    saida
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -207,5 +224,14 @@ mod tests {
         let texto = ToolText::new("x".repeat(100));
         let saida = texto.render(1);
         assert!(saida.ends_with('…'));
+    }
+
+    #[test]
+    fn milhar_brasileiro() {
+        assert_eq!(super::fmt_br(0), "0");
+        assert_eq!(super::fmt_br(812), "812");
+        assert_eq!(super::fmt_br(1842), "1.842");
+        assert_eq!(super::fmt_br(98431), "98.431");
+        assert_eq!(super::fmt_br(1234567), "1.234.567");
     }
 }

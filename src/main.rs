@@ -3,8 +3,10 @@ use std::path::PathBuf;
 
 use clap::Parser;
 use code_health::{
-    cli::{Cli, Command},
+    cli::{Cli, Command, ReportTool},
+    collectors::scc,
     config::Config,
+    mcp::params::{Common, HealthSummaryParams, LargestUnitsParams},
     root::Root,
 };
 use tracing_subscriber::{EnvFilter, fmt};
@@ -32,12 +34,121 @@ async fn main() {
                 1
             }
         },
-        Command::Report { .. } => ainda_nao("P04"),
+        Command::Report { tool } => cmd_report(&raiz, &config, tool),
         Command::Check { .. } => ainda_nao("P14"),
         Command::Snapshot { .. } => ainda_nao("P08"),
         Command::Calibrate { .. } => ainda_nao("P12"),
     };
     std::process::exit(codigo);
+}
+
+fn cmd_report(raiz: &Root, config: &Config, tool: &ReportTool) -> i32 {
+    match tool {
+        ReportTool::HealthSummary { path, top_n, json } => {
+            let params = HealthSummaryParams {
+                common: Common {
+                    path: path.clone(),
+                    top_n: *top_n,
+                },
+            };
+            if *json {
+                return report_json_scc(raiz, config, path.as_deref(), None);
+            }
+            let ctx = code_health::mcp::Ctx {
+                root: raiz.clone(),
+                config: config.clone(),
+            };
+            let texto = code_health::mcp::tool_health_summary(&ctx, &params);
+            sai_texto(
+                &texto.render(code_health::mcp::HEALTH_SUMMARY_BUDGET_TOKENS),
+                texto.is_error(),
+            )
+        }
+        ReportTool::LargestUnits {
+            path,
+            top_n,
+            kind,
+            lang,
+            json,
+        } => {
+            let params = LargestUnitsParams {
+                common: Common {
+                    path: path.clone(),
+                    top_n: *top_n,
+                },
+                kind: kind.clone(),
+                lang: lang.clone(),
+            };
+            if *json {
+                // `kind=function` ainda não existe (P10), nem em JSON.
+                if kind.as_deref().is_some_and(|k| k != "file") {
+                    eprintln!("ainda não disponível: extração de funções chega no P10");
+                    return 1;
+                }
+                return report_json_scc(raiz, config, path.as_deref(), lang.as_deref());
+            }
+            let ctx = code_health::mcp::Ctx {
+                root: raiz.clone(),
+                config: config.clone(),
+            };
+            let texto = code_health::mcp::tool_largest_units(&ctx, &params);
+            sai_texto(
+                &texto.render(code_health::mcp::LARGEST_UNITS_BUDGET_TOKENS),
+                texto.is_error(),
+            )
+        }
+    }
+}
+
+/// Imprime o `SccReport` filtrado (escopo + `general.exclude` + `lang`) em JSON.
+fn report_json_scc(raiz: &Root, config: &Config, path: Option<&str>, lang: Option<&str>) -> i32 {
+    let abs = match raiz.resolve(path) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e:#}");
+            return 1;
+        }
+    };
+    let mut relatorio = match scc::collect(raiz, &abs, config) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("{e:#}");
+            return 1;
+        }
+    };
+    relatorio.files = scc::filtrar_excluidos(relatorio.files, &config.general.exclude);
+    let rel = raiz.rel(&abs);
+    if !rel.is_empty() {
+        let prefixo = format!("{rel}/");
+        relatorio
+            .files
+            .retain(|f| f.path == rel || f.path.starts_with(&prefixo));
+    }
+    if let Some(filtro) = lang {
+        let quer = filtro.to_lowercase();
+        relatorio.files.retain(|f| f.lang.to_lowercase() == quer);
+    }
+    match serde_json::to_string_pretty(&relatorio) {
+        Ok(json) => {
+            println!("{json}");
+            0
+        }
+        Err(e) => {
+            eprintln!("não foi possível serializar o relatório: {e:#}");
+            1
+        }
+    }
+}
+
+/// Texto no stdout + saída 0; erro no stderr + saída 1 (stdout vazio).
+fn sai_texto(corpo: &str, eh_erro: bool) -> i32 {
+    if eh_erro {
+        eprintln!("{corpo}");
+        1
+    } else {
+        println!("{corpo}");
+        0
+    }
 }
 
 /// Mensagem de não implementado no stderr, nada no stdout; devolve 1.

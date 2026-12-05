@@ -13,12 +13,20 @@ fn ajuda_lista_todos_os_comandos() {
     for nome in ["serve", "report", "check", "snapshot", "calibrate"] {
         assert!(texto.contains(nome), "ajuda sem {nome}:\n{texto}");
     }
+    let saida = binario()
+        .args(["report", "--help"])
+        .output()
+        .expect("spawn");
+    assert!(saida.status.success());
+    let texto = String::from_utf8_lossy(&saida.stdout).into_owned();
+    for nome in ["health_summary", "largest_units"] {
+        assert!(texto.contains(nome), "report sem {nome}:\n{texto}");
+    }
 }
 
 #[test]
 fn outros_comandos_ainda_nao_implementados() {
     for (args, passo) in [
-        (vec!["report", "health_summary"], "P04"),
         (vec!["check"], "P14"),
         (vec!["snapshot"], "P08"),
         (vec!["calibrate"], "P12"),
@@ -33,4 +41,20 @@ fn outros_comandos_ainda_nao_implementados() {
             "stderr sem {passo} para {args:?}: {stderr:?}"
         );
     }
+}
+
+#[test]
+fn report_rejeita_path_fora_da_raiz() {
+    let saida = binario()
+        .args(["report", "health_summary", "--path", "../.."])
+        .output()
+        .expect("spawn");
+    assert_eq!(saida.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&saida.stdout);
+    let stderr = String::from_utf8_lossy(&saida.stderr);
+    assert!(stdout.is_empty(), "stdout devia estar vazio: {stdout:?}");
+    assert!(
+        stderr.contains("caminho fora do repositório"),
+        "stderr sem motivo: {stderr:?}"
+    );
 }

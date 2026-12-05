@@ -115,6 +115,16 @@ fn confere_linha(linha: &str) {
     );
 }
 
+/// `scc` no PATH? (o e2e do P04 pula a chamada sem ele).
+fn which_scc() -> bool {
+    let Some(paths) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&paths)
+        .map(|d| d.join("scc"))
+        .any(|c| c.is_file())
+}
+
 #[test]
 fn conversa_completa() {
     let (_tmp, caminho) = common::copy_mini();
@@ -137,12 +147,19 @@ fn conversa_completa() {
     eprintln!("protocolVersion negociada: {versao}");
     sessao.notifica("notifications/initialized");
 
-    // 2. tools/list contém ping com path e top_n no inputSchema.
+    // 2. tools/list contém ping/health_summary/largest_units.
     let resp = sessao.chama("tools/list", serde_json::json!({}));
     let tools = resp
         .pointer("/result/tools")
         .and_then(|v| v.as_array())
         .expect("tools/list sem tools");
+    let nomes: Vec<&str> = tools
+        .iter()
+        .filter_map(|t| t.get("name").and_then(|n| n.as_str()))
+        .collect();
+    for esperado in ["ping", "health_summary", "largest_units"] {
+        assert!(nomes.contains(&esperado), "sem tool {esperado}: {nomes:?}");
+    }
     let ping = tools
         .iter()
         .find(|t| t.get("name").and_then(|n| n.as_str()) == Some("ping"))
@@ -183,6 +200,30 @@ fn conversa_completa() {
         "sem isError: {resp}"
     );
 
-    // 5. Fecha o stdin → sai com 0 em menos de 2 s, só JSON no stdout.
+    // 5. health_summary no mini → texto com Totais por linguagem (P04).
+    // Pula se o `scc` não estiver instalado.
+    if which_scc() {
+        let resp = sessao.chama(
+            "tools/call",
+            serde_json::json!({"name": "health_summary", "arguments": {}}),
+        );
+        let texto = resp
+            .pointer("/result/content/0/text")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        assert!(
+            texto.contains("Totais por linguagem"),
+            "health_summary sem totais: {resp}"
+        );
+        assert_ne!(
+            resp.pointer("/result/isError"),
+            Some(&serde_json::Value::Bool(true)),
+            "health_summary com isError: {resp}"
+        );
+    } else {
+        eprintln!("pulando: scc ausente");
+    }
+
+    // 6. Fecha o stdin → sai com 0 em menos de 2 s, só JSON no stdout.
     sessao.fecha_e_espera();
 }

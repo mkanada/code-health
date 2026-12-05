@@ -24,14 +24,9 @@ pub enum Command {
     Serve,
     /// Roda uma tool e imprime o texto (P04+).
     Report {
-        /// Nome da tool (ex.: `health_summary`).
-        tool: String,
-        /// Saída em JSON em vez de texto.
-        #[arg(long)]
-        json: bool,
-        /// Argumentos extras da tool (`--top-n 5` etc.).
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
+        /// Qual tool rodar.
+        #[command(subcommand)]
+        tool: ReportTool,
     },
     /// Alertas; sai 0, 2 ou 1 (P14).
     Check {
@@ -56,6 +51,43 @@ pub enum Command {
     },
 }
 
+/// Uma tool por subcomando, com os mesmos nomes de parâmetros do MCP.
+#[derive(Subcommand, Debug)]
+pub enum ReportTool {
+    /// Totais por linguagem e pacote, maiores arquivos e mais complexos.
+    #[command(name = "health_summary")]
+    HealthSummary {
+        /// Caminho relativo à raiz (padrão: a raiz).
+        #[arg(long)]
+        path: Option<String>,
+        /// Quantos itens por lista (padrão: config general.top_n).
+        #[arg(long, value_name = "N")]
+        top_n: Option<usize>,
+        /// Imprime o `SccReport` filtrado em JSON em vez do texto.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Arquivos com mais código e complexidade.
+    #[command(name = "largest_units")]
+    LargestUnits {
+        /// Caminho relativo à raiz (padrão: a raiz).
+        #[arg(long)]
+        path: Option<String>,
+        /// Quantos itens por lista (padrão: config general.top_n).
+        #[arg(long, value_name = "N")]
+        top_n: Option<usize>,
+        /// O que ranquear: `file` (P04) ou `function` (P10).
+        #[arg(long, value_name = "KIND")]
+        kind: Option<String>,
+        /// Filtra por linguagem do scc (ex.: `dart`).
+        #[arg(long)]
+        lang: Option<String>,
+        /// Imprime o `SccReport` filtrado em JSON em vez do texto.
+        #[arg(long)]
+        json: bool,
+    },
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -67,6 +99,18 @@ mod tests {
         let ajuda = cmd.render_help().to_string();
         for nome in ["serve", "report", "check", "snapshot", "calibrate"] {
             assert!(ajuda.contains(nome), "ajuda sem {nome}:\n{ajuda}");
+        }
+        let mut report = Cli::command();
+        let ajuda_report = report
+            .find_subcommand_mut("report")
+            .expect("sem report")
+            .render_help()
+            .to_string();
+        for nome in ["health_summary", "largest_units"] {
+            assert!(
+                ajuda_report.contains(nome),
+                "report sem {nome}:\n{ajuda_report}"
+            );
         }
     }
 }

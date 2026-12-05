@@ -141,6 +141,7 @@ fn cmd_report(raiz: &Root, config: &Config, tool: &ReportTool) -> i32 {
         ReportTool::ParseStats { lang, grammar } => {
             cmd_report_parse_stats(raiz, config, lang.as_deref(), grammar.as_deref())
         }
+        ReportTool::EmbedStats => cmd_report_embed_stats(raiz, config),
     }
 }
 
@@ -300,6 +301,61 @@ fn cmd_report_parse_stats(
                 break;
             }
             println!("{p} ({n} nós)");
+        }
+    }
+    0
+}
+
+/// `report embed-stats`: unidades elegíveis, vetores por modelo e tamanho
+/// do banco (depuração do P11).
+fn cmd_report_embed_stats(raiz: &Root, config: &Config) -> i32 {
+    let mut loja = match code_health::store::Store::open(raiz) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("histórico indisponível: {e:#}");
+            return 1;
+        }
+    };
+    if let Err(e) = code_health::units::refresh_units(raiz, config, &mut loja) {
+        eprintln!("aviso: unidades indisponíveis: {e:#}");
+    }
+    let funcoes = match loja.funcoes() {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("histórico indisponível: {e:#}");
+            return 1;
+        }
+    };
+    let elegiveis = code_health::semantic::elegiveis(&funcoes, config.semantic.skip_tests).len();
+    println!(
+        "embed-stats {} (modelo {:?})",
+        raiz.path().display(),
+        config.semantic.model
+    );
+    println!("funções/métodos: {}; elegíveis: {elegiveis}", funcoes.len());
+    match loja.resumo_vetores() {
+        Ok(resumo) if resumo.is_empty() => println!("vetores: nenhum"),
+        Ok(resumo) => {
+            for r in &resumo {
+                println!(
+                    "vetores: {} × dim {} ({} bytes)",
+                    code_health::report::fmt_br(r.vetores as u64),
+                    r.dim,
+                    code_health::report::fmt_br(r.bytes as u64)
+                );
+                println!("  modelo: {}", r.model);
+            }
+        }
+        Err(e) => {
+            eprintln!("histórico indisponível: {e:#}");
+            return 1;
+        }
+    }
+    match loja.tamanho_banco() {
+        Ok(n) => println!("banco: {n} bytes"),
+        Err(e) => {
+            eprintln!("histórico indisponível: {e:#}");
+            return 1;
         }
     }
     0
@@ -561,7 +617,17 @@ fn cmd_snapshot(raiz: &Root, config: &Config, label: &Option<String>) -> i32 {
         label: label.clone(),
         refresh: None,
     };
-    let texto = code_health::mcp::tool_snapshot(&ctx, &params);
+    // O `snapshot` usa o cliente blocking do Ollama, que não pode rodar nem
+    // ser descartado dentro do runtime tokio do `main`: vai num thread
+    // dedicado (como o MCP já faz com `spawn_blocking`).
+    let texto =
+        match std::thread::spawn(move || code_health::mcp::tool_snapshot(&ctx, &params)).join() {
+            Ok(t) => t,
+            Err(_) => {
+                eprintln!("snapshot interrompido por pânico");
+                return 1;
+            }
+        };
     sai_texto(
         &texto.render(code_health::mcp::SNAPSHOT_BUDGET_TOKENS),
         texto.is_error(),

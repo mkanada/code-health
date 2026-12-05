@@ -302,6 +302,95 @@ impl Store {
             .query_row("SELECT COUNT(*) FROM units", [], |l| l.get(0))?;
         Ok(n as usize)
     }
+
+    /// Hashes que já têm vetor para este modelo (o cache do P11).
+    pub fn vetores_presentes(
+        &self,
+        model: &str,
+    ) -> anyhow::Result<std::collections::HashSet<String>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT hash FROM embeddings WHERE model = ?1")?;
+        let lista = stmt
+            .query_map(rusqlite::params![model], |l| l.get(0))?
+            .collect::<Result<_, _>>()?;
+        Ok(lista)
+    }
+
+    /// Grava um lote de vetores (`f32` little-endian) numa transação só.
+    pub fn gravar_vetores(
+        &mut self,
+        model: &str,
+        vetores: &[(&str, &[f32])],
+    ) -> anyhow::Result<()> {
+        let tx = self.conn.transaction()?;
+        {
+            let mut stmt = tx.prepare(
+                "INSERT OR REPLACE INTO embeddings (hash, model, dim, vector) VALUES (?1, ?2, ?3, ?4)",
+            )?;
+            for (hash, v) in vetores {
+                let mut bytes = Vec::with_capacity(v.len() * 4);
+                for x in *v {
+                    bytes.extend_from_slice(&x.to_le_bytes());
+                }
+                stmt.execute(rusqlite::params![hash, model, v.len() as i64, bytes])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Um vetor do cache (`dim` + `f32` decodificados), se existir.
+    pub fn vetor(&self, hash: &str, model: &str) -> anyhow::Result<Option<(i64, Vec<f32>)>> {
+        let linha: Option<(i64, Vec<u8>)> = self
+            .conn
+            .query_row(
+                "SELECT dim, vector FROM embeddings WHERE hash = ?1 AND model = ?2",
+                rusqlite::params![hash, model],
+                |l| Ok((l.get(0)?, l.get(1)?)),
+            )
+            .optional()?;
+        Ok(linha.map(|(dim, bytes)| {
+            let (inteiros, resto) = bytes.as_chunks::<4>();
+            debug_assert!(resto.is_empty(), "BLOB de vetor quebrado");
+            let nums = inteiros.iter().map(|c| f32::from_le_bytes(*c)).collect();
+            (dim, nums)
+        }))
+    }
+
+    /// Por `(modelo, dim)`: quantos vetores e quantos bytes de BLOB.
+    pub fn resumo_vetores(&self) -> anyhow::Result<Vec<ResumoVetores>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT model, dim, COUNT(*), COALESCE(SUM(LENGTH(vector)), 0) FROM embeddings GROUP BY model, dim ORDER BY model, dim",
+        )?;
+        let lista = stmt
+            .query_map([], |l| {
+                Ok(ResumoVetores {
+                    model: l.get(0)?,
+                    dim: l.get(1)?,
+                    vetores: l.get(2)?,
+                    bytes: l.get(3)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(lista)
+    }
+
+    /// Tamanho do `health.db` em bytes (`page_count × page_size`).
+    pub fn tamanho_banco(&self) -> anyhow::Result<u64> {
+        let paginas: i64 = self.conn.query_row("PRAGMA page_count", [], |l| l.get(0))?;
+        let pagina: i64 = self.conn.query_row("PRAGMA page_size", [], |l| l.get(0))?;
+        Ok(paginas as u64 * pagina as u64)
+    }
+}
+
+/// Uma linha do `resumo_vetores`: um `(modelo, dim)` do cache.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResumoVetores {
+    pub model: String,
+    pub dim: i64,
+    pub vetores: i64,
+    pub bytes: i64,
 }
 
 fn ler_unidade(l: &rusqlite::Row<'_>) -> rusqlite::Result<UnidadeGravada> {
@@ -551,6 +640,27 @@ mod tests {
         // Métrica que não existe volta vazia; `chaves` lista a que existe.
         assert!(loja.serie("x", "repo", ".", 10).unwrap().is_empty());
         assert_eq!(loja.chaves(Some("repo")).unwrap(), vec!["code".to_string()]);
+    }
+
+    #[test]
+    fn vetores_ida_e_volta() {
+        let (_tmp, root) = raiz_tmp();
+        let mut loja = Store::open(&root).unwrap();
+        assert!(loja.vetores_presentes("m").unwrap().is_empty());
+        assert!(loja.resumo_vetores().unwrap().is_empty());
+        loja.gravar_vetores("m", &[("h1", &[0.6, 0.8]), ("h2", &[1.0, 0.0, 0.0])])
+            .unwrap();
+        let (dim, v) = loja.vetor("h1", "m").unwrap().expect("h1");
+        assert_eq!(dim, 2);
+        assert_eq!(v, vec![0.6, 0.8]);
+        assert!(loja.vetor("h1", "outro").unwrap().is_none());
+        let mut presentes = loja.vetores_presentes("m").unwrap();
+        assert_eq!(presentes.len(), 2);
+        presentes.remove("h1");
+        assert_eq!(presentes.into_iter().collect::<Vec<_>>(), vec!["h2"]);
+        let resumo = loja.resumo_vetores().unwrap();
+        assert_eq!(resumo.len(), 2); // dims diferentes: uma linha por (modelo, dim)
+        assert!(loja.tamanho_banco().unwrap() > 0);
     }
 
     #[test]

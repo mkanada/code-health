@@ -6,5 +6,6 @@ pub mod mcp;
 pub mod report;
 pub mod root;
 pub mod runner;
+pub mod semantic;
 pub mod store;
 pub mod units;

@@ -1126,6 +1126,50 @@ pub fn tool_snapshot_completo(
         Ok(todas) => unidades = todas,
         Err(e) => avisos.push(format!("unidades indisponíveis: {e:#}")),
     }
+    // Embeddings semânticos (P11): com modelo configurado, garante um vetor
+    // por hash no cache; nunca baixa modelo sozinho (só avisa).
+    if !ctx.config.semantic.enabled {
+        // Desligado de propósito: sem aviso.
+    } else if ctx.config.semantic.model.is_empty() {
+        avisos.push(
+            "semântica desligada: escolha o modelo em [semantic] model (ver P12)".to_string(),
+        );
+    } else {
+        match crate::semantic::Ollama::novo(
+            &ctx.config.semantic.ollama_url,
+            &ctx.config.semantic.model,
+        ) {
+            Err(e) => avisos.push(format!("embeddings indisponíveis: {e:#}")),
+            Ok(ollama) => match ollama.check() {
+                Err(e) => avisos.push(format!("embeddings indisponíveis: {e:#}")),
+                Ok(crate::semantic::OllamaStatus::ForaDoAr(detalhe)) => avisos.push(format!(
+                    "Ollama fora do ar em {} ({detalhe}); semântica pulada",
+                    ollama.base()
+                )),
+                Ok(crate::semantic::OllamaStatus::ModeloAusente(nome)) => avisos.push(format!(
+                    "modelo {nome:?} não baixado (rode `ollama pull {nome}`); semântica pulada"
+                )),
+                Ok(crate::semantic::OllamaStatus::Pronto { .. }) => {
+                    match crate::semantic::ensure_vectors(
+                        &mut loja,
+                        &ollama,
+                        &unidades,
+                        ctx.config.semantic.batch_size,
+                        ctx.config.semantic.skip_tests,
+                    ) {
+                        Ok(stats) => tracing::info!(
+                            "embeddings: {}/{} do cache, {} novos, ~{} tokens",
+                            stats.cached,
+                            stats.needed,
+                            stats.embedded,
+                            stats.tokens_est
+                        ),
+                        Err(e) => avisos.push(format!("embeddings indisponíveis: {e:#}")),
+                    }
+                }
+            },
+        }
+    }
     let metricas = monta_metricas(
         &ctx.root,
         scc_rel.as_ref(),

@@ -135,6 +135,9 @@ pub enum ReportTool {
         #[arg(long)]
         json: bool,
     },
+    /// Vetores semânticos: quantas unidades, quantas com vetor por modelo.
+    #[command(name = "embed-stats")]
+    EmbedStats,
 }
 
 #[cfg(test)]
@@ -162,6 +165,7 @@ mod tests {
             "clippy",
             "shear",
             "parse-stats",
+            "embed-stats",
         ] {
             assert!(
                 ajuda_report.contains(nome),

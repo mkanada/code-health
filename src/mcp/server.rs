@@ -131,7 +131,8 @@ impl CodeHealth {
         }
     }
 
-    /// Arquivos com mais código e complexidade (scc).
+    /// Arquivos com mais código e complexidade; `kind=function` lista
+    /// funções e métodos (tree-sitter, P10).
     #[tool(
         name = "largest_units",
         description = "Arquivos com mais código e complexidade (scc). `kind=file` no P04; `function` chega no P10."
@@ -1096,13 +1097,6 @@ pub fn tool_snapshot_completo(
             }
         };
     churn.retain(|p, _| !exclude::excluido_por(p, &ctx.config.general.exclude));
-    let metricas = monta_metricas(
-        &ctx.root,
-        scc_rel.as_ref(),
-        jscpd_rel.as_ref(),
-        &lento,
-        &churn,
-    );
     let mut loja = match Store::open(&ctx.root) {
         Ok(l) => l,
         Err(e) => return ToolText::error(format!("histórico indisponível: {e:#}")),
@@ -1121,6 +1115,26 @@ pub fn tool_snapshot_completo(
         }
         return texto;
     }
+    // Unidades tree-sitter (P10): incremental; falha vira aviso e as
+    // métricas saem do que já está no banco.
+    let mut unidades: Vec<store::UnidadeGravada> = Vec::new();
+    match crate::units::refresh_units(&ctx.root, &ctx.config, &mut loja) {
+        Ok(_stats) => {}
+        Err(e) => avisos.push(format!("unidades indisponíveis: {e:#}")),
+    }
+    match loja.funcoes() {
+        Ok(todas) => unidades = todas,
+        Err(e) => avisos.push(format!("unidades indisponíveis: {e:#}")),
+    }
+    let metricas = monta_metricas(
+        &ctx.root,
+        scc_rel.as_ref(),
+        jscpd_rel.as_ref(),
+        &lento,
+        &churn,
+        &unidades,
+        ctx.config.limits.new_function_lines,
+    );
     let (ts, _) = store::agora();
     let id = match loja.gravar_snapshot(
         &ts,
@@ -1160,6 +1174,8 @@ fn monta_metricas(
     jscpd_rel: Option<&JscpdReport>,
     lento: &Lento,
     churn: &HashMap<String, Churn>,
+    unidades: &[store::UnidadeGravada],
+    limite_fn: usize,
 ) -> Vec<Metrica> {
     let mut metricas = Vec::new();
     if let Some(rel) = scc_rel {
@@ -1299,7 +1315,43 @@ fn monta_metricas(
     {
         metricas.push(Metrica::nova("repo", ".", "hotspot_top", top));
     }
+    // Funções e métodos (P10): `fn_max_lines` e `fns_over_limit` (loc >
+    // `limits.new_function_lines`) por `repo` e por `lang`. Conta tudo que
+    // está na tabela (inclusive testes e excluídos); o `largest_units`
+    // marca `[teste]` para separar no olho.
+    let locs_repo: Vec<i64> = unidades.iter().map(|u| u.loc).collect();
+    grava_metricas_fns(&mut metricas, &locs_repo, limite_fn, "repo", ".");
+    {
+        let mut por_lang: HashMap<&str, Vec<i64>> = HashMap::new();
+        for u in unidades {
+            por_lang.entry(u.lang.as_str()).or_default().push(u.loc);
+        }
+        let mut langs: Vec<(&str, Vec<i64>)> = por_lang.into_iter().collect();
+        langs.sort_by(|a, b| a.0.cmp(b.0));
+        for (lang, locs) in &langs {
+            let mostra = match *lang {
+                "rust" => "Rust",
+                "dart" => "Dart",
+                outro => outro,
+            };
+            grava_metricas_fns(&mut metricas, locs, limite_fn, "lang", mostra);
+        }
+    }
     metricas
+}
+
+/// `fn_max_lines` + `fns_over_limit` de uma lista de `loc`s.
+fn grava_metricas_fns(
+    metricas: &mut Vec<Metrica>,
+    locs: &[i64],
+    limite_fn: usize,
+    scope: &str,
+    nome: &str,
+) {
+    let max = locs.iter().copied().max().unwrap_or(0);
+    let acima = locs.iter().filter(|l| **l > limite_fn as i64).count();
+    metricas.push(Metrica::nova(scope, nome, "fn_max_lines", max as f64));
+    metricas.push(Metrica::nova(scope, nome, "fns_over_limit", acima as f64));
 }
 
 /// Lógica da tool `trend` (binários reais não entram aqui; só o banco).
@@ -1715,8 +1767,11 @@ pub fn tool_largest_units(ctx: &Ctx, p: &LargestUnitsParams) -> ToolText {
 /// Variante com binário injetável (mesmo motivo do `health_summary`).
 pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &str) -> ToolText {
     let kind = p.kind.as_deref().unwrap_or("file");
+    if kind == "function" {
+        return tool_largest_units_function(ctx, p);
+    }
     if kind != "file" {
-        return ToolText::error("ainda não disponível: extração de funções chega no P10");
+        return ToolText::error("kind deve ser \"file\" ou \"function\"");
     }
     let top_n = ctx.top_n(p.common.top_n);
     let abs = match ctx.root.resolve(p.common.path.as_deref()) {
@@ -1789,6 +1844,125 @@ pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &
             texto
         }
     }
+}
+
+/// `largest_units kind=function`: funções e métodos por `loc` desc (P10).
+///
+/// Antes de listar, chama `refresh_units`. Complexidade: Dart usa o
+/// `dart_code_linter` (mesmo arquivo, linha ±2); Rust usa o `value` do
+/// clippy `cognitive_complexity` (mesma janela). O que não tem métrica sai
+/// sem o `cc`.
+fn tool_largest_units_function(ctx: &Ctx, p: &LargestUnitsParams) -> ToolText {
+    let top_n = ctx.top_n(p.common.top_n);
+    let abs = match ctx.root.resolve(p.common.path.as_deref()) {
+        Ok(a) => a,
+        Err(e) => return ToolText::error(format!("{e:#}")),
+    };
+    let nome = nome_da_raiz(ctx);
+    let git = git_resumo(&ctx.root);
+    let rel = ctx.root.rel(&abs);
+    let escopo = if rel.is_empty() {
+        "repositório inteiro".to_string()
+    } else {
+        rel.clone()
+    };
+    let cabecalho_base = format!("code-health · {nome} @ {git}\nEscopo: {escopo}");
+    // Extração incremental (P10); falha vira aviso, não erro.
+    let mut avisos = Vec::new();
+    let mut funcoes: Vec<store::UnidadeGravada> = Vec::new();
+    match Store::open(&ctx.root) {
+        Ok(mut loja) => {
+            match crate::units::refresh_units(&ctx.root, &ctx.config, &mut loja) {
+                Ok(_stats) => {}
+                Err(e) => avisos.push(format!("unidades indisponíveis: {e:#}")),
+            }
+            match loja.funcoes() {
+                Ok(todas) => funcoes = todas,
+                Err(e) => avisos.push(format!("unidades indisponíveis: {e:#}")),
+            }
+        }
+        Err(e) => avisos.push(format!("histórico indisponível: {e:#}")),
+    }
+    if !escopo_is_raiz(&escopo) {
+        let prefixo = format!("{escopo}/");
+        funcoes.retain(|f| f.path == escopo || f.path.starts_with(&prefixo));
+    }
+    if let Some(filtro) = p.lang.as_deref() {
+        let quer = filtro.to_lowercase();
+        funcoes.retain(|f| f.lang.to_lowercase() == quer);
+    }
+    // Complexidade (cache `slow` com `refresh = false`: usa o que houver).
+    let lento = coleta_lenta(
+        ctx,
+        &abs,
+        false,
+        "cargo",
+        "cargo-shear",
+        "dart",
+        "dart",
+        None,
+    );
+    avisos.extend(lento.avisos.iter().cloned());
+    let mut cc_dart: HashMap<String, Vec<(u32, u32)>> = HashMap::new();
+    for f in &lento.funcoes {
+        cc_dart
+            .entry(f.path.clone())
+            .or_default()
+            .push((f.line, f.cyclomatic));
+    }
+    let mut cc_rust: HashMap<String, Vec<(u32, u32)>> = HashMap::new();
+    for h in &lento.lints {
+        if h.rule == "clippy::cognitive_complexity"
+            && let Some(v) = h.value
+        {
+            cc_rust.entry(h.path.clone()).or_default().push((h.line, v));
+        }
+    }
+    let cc_de = |path: &str, linha: i64, lang: &str| -> Option<u32> {
+        let mapa = if lang == "dart" { &cc_dart } else { &cc_rust };
+        mapa.get(path).and_then(|lista| {
+            lista
+                .iter()
+                .filter(|(l, _)| (*l as i64 - linha).abs() <= 2)
+                .min_by_key(|(l, _)| (*l as i64 - linha).abs())
+                .map(|(_, v)| *v)
+        })
+    };
+    funcoes.sort_by(|a, b| {
+        b.loc
+            .cmp(&a.loc)
+            .then(b.ast_nodes.cmp(&a.ast_nodes))
+            .then(a.path.cmp(&b.path))
+            .then(a.start_line.cmp(&b.start_line))
+    });
+    let itens: Vec<String> = funcoes
+        .into_iter()
+        .take(top_n)
+        .map(|f| {
+            let nome_fn = f.name.clone().unwrap_or_else(|| "<anon>".to_string());
+            let mut item = format!(
+                "{}:{}  {}  {}  {}",
+                f.path,
+                f.start_line,
+                nome_fn,
+                fmt_br(f.loc as u64),
+                fmt_br(f.ast_nodes as u64),
+            );
+            if let Some(cc) = cc_de(&f.path, f.start_line, &f.lang) {
+                item.push_str(&format!("  cc {}", fmt_br(cc as u64)));
+            }
+            if f.is_test {
+                item.push_str("  [teste]");
+            }
+            item
+        })
+        .collect();
+    let mut texto = ToolText::new(cabecalho_base);
+    texto.push_section("Maiores funções e métodos (linhas, nós)", itens);
+    for aviso in avisos {
+        texto.push_warning(aviso);
+    }
+    texto
 }
 
 /// Monta o texto do `health_summary` a partir do relatório já filtrado.
@@ -2116,7 +2290,7 @@ mod tests {
     }
 
     #[test]
-    fn largest_units_function_ainda_nao() {
+    fn largest_units_function_lista_vazia_sem_erro() {
         let (_tmp, ctx) = ctx_tmp();
         let texto = tool_largest_units(
             &ctx,
@@ -2129,10 +2303,30 @@ mod tests {
                 lang: None,
             },
         );
+        assert!(!texto.is_error());
+        let corpo = texto.render(LARGEST_UNITS_BUDGET_TOKENS);
+        assert!(corpo.contains("Maiores funções e métodos"), "{corpo}");
+    }
+
+    #[test]
+    fn largest_units_kind_invalido_e_erro() {
+        let (_tmp, ctx) = ctx_tmp();
+        let texto = tool_largest_units(
+            &ctx,
+            &LargestUnitsParams {
+                common: super::super::params::Common {
+                    path: None,
+                    top_n: None,
+                },
+                kind: Some("class".to_string()),
+                lang: None,
+            },
+        );
         assert!(texto.is_error());
         assert!(
-            texto.render(LARGEST_UNITS_BUDGET_TOKENS).contains("P10"),
-            "sem marcador P10"
+            texto
+                .render(LARGEST_UNITS_BUDGET_TOKENS)
+                .contains("kind deve ser"),
         );
     }
 

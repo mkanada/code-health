@@ -15,7 +15,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::root::Root;
 
 /// Versão do esquema; `Store::open` migra até aqui.
-const VERSAO_ESQUEMA: u32 = 1;
+const VERSAO_ESQUEMA: u32 = 2;
 
 /// Um registro de `snapshots`.
 #[derive(Debug, Clone, PartialEq)]
@@ -71,11 +71,23 @@ impl Store {
                  CREATE TABLE IF NOT EXISTS metrics (snapshot_id INTEGER NOT NULL REFERENCES snapshots(id), scope TEXT NOT NULL, scope_name TEXT NOT NULL, key TEXT NOT NULL, value REAL NOT NULL,
                    PRIMARY KEY (snapshot_id, scope, scope_name, key));
                  CREATE TABLE IF NOT EXISTS units (hash TEXT NOT NULL, lang TEXT NOT NULL, path TEXT NOT NULL, name TEXT, kind TEXT NOT NULL, start_line INTEGER, end_line INTEGER, loc INTEGER, ast_nodes INTEGER,
-                   signature TEXT, PRIMARY KEY (hash, path, start_line));
+                   signature TEXT, normalized TEXT NOT NULL DEFAULT '', parent INTEGER, excluded INTEGER NOT NULL DEFAULT 0, is_test INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (hash, path, start_line));
                  CREATE TABLE IF NOT EXISTS embeddings (hash TEXT NOT NULL, model TEXT NOT NULL, dim INTEGER NOT NULL, vector BLOB NOT NULL, PRIMARY KEY (hash, model));
                  CREATE TABLE IF NOT EXISTS clusters (id INTEGER PRIMARY KEY, snapshot_id INTEGER, members_key TEXT NOT NULL, similarity REAL, status TEXT NOT NULL DEFAULT 'aberto', reason TEXT, created TEXT);
                  CREATE TABLE IF NOT EXISTS cluster_members (cluster_id INTEGER NOT NULL REFERENCES clusters(id), unit_hash TEXT NOT NULL, path TEXT NOT NULL, start_line INTEGER);
                  CREATE TABLE IF NOT EXISTS file_hashes (path TEXT PRIMARY KEY, hash TEXT NOT NULL, mtime INTEGER, size INTEGER);",
+            )?;
+            self.conn
+                .pragma_update(None, "user_version", VERSAO_ESQUEMA)?;
+            return Ok(());
+        }
+        // v1 → v2 (P10): normalização e marcas das unidades.
+        if versao < 2 {
+            self.conn.execute_batch(
+                "ALTER TABLE units ADD COLUMN normalized TEXT NOT NULL DEFAULT '';
+                 ALTER TABLE units ADD COLUMN parent INTEGER;
+                 ALTER TABLE units ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0;
+                 ALTER TABLE units ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0;",
             )?;
             self.conn
                 .pragma_update(None, "user_version", VERSAO_ESQUEMA)?;
@@ -208,6 +220,135 @@ impl Store {
         };
         Ok(lista)
     }
+
+    /// `file_hashes`: `path → hash` (para o incremental do P10).
+    pub fn hashes_arquivos(&self) -> anyhow::Result<std::collections::HashMap<String, String>> {
+        let mut stmt = self.conn.prepare("SELECT path, hash FROM file_hashes")?;
+        let mapa = stmt
+            .query_map([], |l| {
+                let path: String = l.get(0)?;
+                let hash: String = l.get(1)?;
+                Ok((path, hash))
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(mapa)
+    }
+
+    /// Troca as unidades dos arquivos mudados e apaga as dos sumidos, tudo
+    /// numa transação só (o `refresh_units` do P10 chama uma vez por rodada).
+    pub fn gravar_unidades(
+        &mut self,
+        trocas: &[TrocaUnidades],
+        removidos: &[String],
+    ) -> anyhow::Result<()> {
+        let tx = self.conn.transaction()?;
+        {
+            let mut apaga_units = tx.prepare("DELETE FROM units WHERE path = ?1")?;
+            let mut apaga_hash = tx.prepare("DELETE FROM file_hashes WHERE path = ?1")?;
+            let mut poe_hash =
+                tx.prepare("INSERT OR REPLACE INTO file_hashes (path, hash, mtime, size) VALUES (?1, ?2, ?3, ?4)")?;
+            let mut poe_unit = tx.prepare(
+                "INSERT OR REPLACE INTO units (hash, lang, path, name, kind, start_line, end_line, loc, ast_nodes, signature, normalized, parent, excluded, is_test)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+            )?;
+            for t in trocas {
+                apaga_units.execute(params![t.path])?;
+                for u in &t.unidades {
+                    poe_unit.execute(params![
+                        u.hash,
+                        u.lang,
+                        u.path,
+                        u.name,
+                        u.kind,
+                        u.start_line,
+                        u.end_line,
+                        u.loc,
+                        u.ast_nodes,
+                        u.signature,
+                        u.normalized,
+                        u.parent,
+                        i64::from(u.excluded),
+                        i64::from(u.is_test),
+                    ])?;
+                }
+                poe_hash.execute(params![t.path, t.hash, t.mtime, t.size])?;
+            }
+            for p in removidos {
+                apaga_units.execute(params![p])?;
+                apaga_hash.execute(params![p])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Funções e métodos (`kind` function/method), em ordem de gravação
+    /// (`rowid`: a mesma da extração, onde o `parent` é índice).
+    pub fn funcoes(&self) -> anyhow::Result<Vec<UnidadeGravada>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT hash, lang, path, name, kind, start_line, end_line, loc, ast_nodes, signature, normalized, parent, excluded, is_test
+             FROM units WHERE kind IN ('function', 'method') ORDER BY rowid",
+        )?;
+        let lista = stmt
+            .query_map([], ler_unidade)?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(lista)
+    }
+
+    /// Total de linhas em `units`.
+    pub fn contar_unidades(&self) -> anyhow::Result<usize> {
+        let n: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM units", [], |l| l.get(0))?;
+        Ok(n as usize)
+    }
+}
+
+fn ler_unidade(l: &rusqlite::Row<'_>) -> rusqlite::Result<UnidadeGravada> {
+    Ok(UnidadeGravada {
+        hash: l.get(0)?,
+        lang: l.get(1)?,
+        path: l.get(2)?,
+        name: l.get(3)?,
+        kind: l.get(4)?,
+        start_line: l.get(5)?,
+        end_line: l.get(6)?,
+        loc: l.get(7)?,
+        ast_nodes: l.get(8)?,
+        signature: l.get(9)?,
+        normalized: l.get(10)?,
+        parent: l.get(11)?,
+        excluded: l.get::<_, i64>(12)? != 0,
+        is_test: l.get::<_, i64>(13)? != 0,
+    })
+}
+
+/// Arquivo com as unidades novas (uma entrada por arquivo mudado).
+pub struct TrocaUnidades {
+    pub path: String,
+    pub hash: String,
+    pub mtime: i64,
+    pub size: i64,
+    pub unidades: Vec<UnidadeGravada>,
+}
+
+/// Uma linha de `units` (P10 grava; P11 lê o `normalized`).
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct UnidadeGravada {
+    pub hash: String,
+    pub lang: String,
+    pub path: String,
+    pub name: Option<String>,
+    pub kind: String,
+    pub start_line: i64,
+    pub end_line: i64,
+    pub loc: i64,
+    pub ast_nodes: i64,
+    pub signature: Option<String>,
+    pub normalized: String,
+    pub parent: Option<i64>,
+    pub excluded: bool,
+    pub is_test: bool,
 }
 
 fn ler_snapshot(l: &rusqlite::Row<'_>) -> rusqlite::Result<Snapshot> {

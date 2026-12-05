@@ -94,7 +94,7 @@ pub struct HotspotsParams {
 pub struct LargestUnitsParams {
     #[serde(flatten)]
     pub common: Common,
-    /// O que ranquear: `file` (único suportado no P04) ou `function` (P10).
+    /// O que ranquear: `file` (scc) ou `function` (tree-sitter).
     pub kind: Option<String>,
     /// Filtra por linguagem do scc (ex.: `dart`, `rust`).
     pub lang: Option<String>,

@@ -82,12 +82,13 @@ fn cmd_report(raiz: &Root, config: &Config, tool: &ReportTool) -> i32 {
                 lang: lang.clone(),
             };
             if *json {
-                // `kind=function` ainda não existe (P10), nem em JSON.
-                if kind.as_deref().is_some_and(|k| k != "file") {
-                    eprintln!("ainda não disponível: extração de funções chega no P10");
-                    return 1;
-                }
-                return report_json_scc(raiz, config, path.as_deref(), lang.as_deref());
+                return report_json_units(
+                    raiz,
+                    config,
+                    path.as_deref(),
+                    kind.as_deref(),
+                    lang.as_deref(),
+                );
             }
             let ctx = code_health::mcp::Ctx {
                 root: raiz.clone(),
@@ -137,6 +138,9 @@ fn cmd_report(raiz: &Root, config: &Config, tool: &ReportTool) -> i32 {
             cmd_report_clippy(raiz, config, path.as_deref(), *json)
         }
         ReportTool::Shear { path, json } => cmd_report_shear(raiz, config, path.as_deref(), *json),
+        ReportTool::ParseStats { lang, grammar } => {
+            cmd_report_parse_stats(raiz, config, lang.as_deref(), grammar.as_deref())
+        }
     }
 }
 
@@ -180,7 +184,126 @@ fn report_json_scc(raiz: &Root, config: &Config, path: Option<&str>, lang: Optio
     }
 }
 
-/// Imprime o `JscpdReport` filtrado (escopo + `general.exclude` + `lang`) em JSON.
+/// Imprime as unidades função/método em JSON (P10) ou o `SccReport`.
+fn report_json_units(
+    raiz: &Root,
+    config: &Config,
+    path: Option<&str>,
+    kind: Option<&str>,
+    lang: Option<&str>,
+) -> i32 {
+    let kind = kind.unwrap_or("file");
+    if kind == "file" {
+        return report_json_scc(raiz, config, path, lang);
+    }
+    if kind != "function" {
+        eprintln!("kind deve ser \"file\" ou \"function\"");
+        return 1;
+    }
+    let mut loja = match code_health::store::Store::open(raiz) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("histórico indisponível: {e:#}");
+            return 1;
+        }
+    };
+    if let Err(e) = code_health::units::refresh_units(raiz, config, &mut loja) {
+        eprintln!("aviso: unidades indisponíveis: {e:#}");
+    }
+    let mut funcoes = match loja.funcoes() {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("histórico indisponível: {e:#}");
+            return 1;
+        }
+    };
+    if let Some(scope) = path
+        && !scope.is_empty()
+    {
+        let prefixo = format!("{scope}/");
+        funcoes.retain(|f| f.path == scope || f.path.starts_with(&prefixo));
+    }
+    if let Some(filtro) = lang {
+        let quer = filtro.to_lowercase();
+        funcoes.retain(|f| f.lang.to_lowercase() == quer);
+    }
+    funcoes.sort_by(|a, b| {
+        b.loc
+            .cmp(&a.loc)
+            .then(b.ast_nodes.cmp(&a.ast_nodes))
+            .then(a.path.cmp(&b.path))
+            .then(a.start_line.cmp(&b.start_line))
+    });
+    match serde_json::to_string_pretty(&funcoes) {
+        Ok(json) => {
+            println!("{json}");
+            0
+        }
+        Err(e) => {
+            eprintln!("não foi possível serializar as unidades: {e:#}");
+            1
+        }
+    }
+}
+
+/// `report parse-stats`: taxa de erro de parse por linguagem (P10, tarefa 1).
+fn cmd_report_parse_stats(
+    raiz: &Root,
+    config: &Config,
+    lang: Option<&str>,
+    grammar: Option<&str>,
+) -> i32 {
+    let lang_nome = lang.unwrap_or("dart");
+    if let Some(g) = grammar
+        && g != "dart"
+    {
+        eprintln!("gramática \"{g}\" removida no P10 (perdeu a comparação; ver docs/notas/P10.md)");
+        return 1;
+    }
+    let lang = match lang_nome {
+        "dart" => code_health::units::Lang::Dart,
+        "rust" => {
+            if grammar.is_some() {
+                eprintln!("--grammar só vale para dart");
+                return 1;
+            }
+            code_health::units::Lang::Rust
+        }
+        outro => {
+            eprintln!("lang deve ser \"dart\" ou \"rust\" (veio \"{outro}\")");
+            return 1;
+        }
+    };
+    let stats = code_health::units::parse_stats(raiz, config, lang);
+    let pct = if stats.arquivos == 0 {
+        0.0
+    } else {
+        100.0 * stats.com_erro as f64 / stats.arquivos as f64
+    };
+    println!(
+        "parse-stats {} (gramática {}) — {} arquivos, {} com erro ({}%), {} nós ERROR/MISSING, {:.1?}",
+        lang.as_str(),
+        stats.gramatica,
+        stats.arquivos,
+        stats.com_erro,
+        format!("{pct:.2}").replace('.', ","),
+        stats.nos_ruins,
+        stats.elapsed,
+    );
+    if stats.erros.is_empty() {
+        println!("Arquivos com erro: nenhum");
+    } else {
+        println!("Arquivos com erro:");
+        for (i, (p, n)) in stats.erros.iter().enumerate() {
+            if i >= 50 {
+                println!("+{} arquivos; refine o escopo", stats.erros.len() - i);
+                break;
+            }
+            println!("{p} ({n} nós)");
+        }
+    }
+    0
+}
 fn report_json_jscpd(
     raiz: &Root,
     config: &Config,

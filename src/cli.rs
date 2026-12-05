@@ -115,6 +115,16 @@ pub enum ReportTool {
         #[arg(long)]
         json: bool,
     },
+    /// Parse com tree-sitter por linguagem (depuração do P10).
+    #[command(name = "parse-stats")]
+    ParseStats {
+        /// Linguagem: `dart` (padrão) ou `rust`.
+        #[arg(long)]
+        lang: Option<String>,
+        /// Gramática Dart: só `dart` (a `orchard` saiu no P10).
+        #[arg(long)]
+        grammar: Option<String>,
+    },
     /// Dependências e arquivos sem uso pelo cargo-shear (depuração).
     #[command(name = "shear")]
     Shear {
@@ -151,6 +161,7 @@ mod tests {
             "duplicates_literal",
             "clippy",
             "shear",
+            "parse-stats",
         ] {
             assert!(
                 ajuda_report.contains(nome),

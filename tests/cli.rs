@@ -19,9 +19,25 @@ fn ajuda_lista_todos_os_comandos() {
         .expect("spawn");
     assert!(saida.status.success());
     let texto = String::from_utf8_lossy(&saida.stdout).into_owned();
-    for nome in ["health_summary", "largest_units"] {
+    for nome in ["health_summary", "largest_units", "duplicates_literal"] {
         assert!(texto.contains(nome), "report sem {nome}:\n{texto}");
     }
+}
+
+#[test]
+fn duplicates_literal_rejeita_path_fora_da_raiz() {
+    let saida = binario()
+        .args(["report", "duplicates_literal", "--path", "../.."])
+        .output()
+        .expect("spawn");
+    assert_eq!(saida.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&saida.stdout);
+    let stderr = String::from_utf8_lossy(&saida.stderr);
+    assert!(stdout.is_empty(), "stdout devia estar vazio: {stdout:?}");
+    assert!(
+        stderr.contains("caminho fora do repositório"),
+        "stderr sem motivo: {stderr:?}"
+    );
 }
 
 #[test]

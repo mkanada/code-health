@@ -86,6 +86,25 @@ pub enum ReportTool {
         #[arg(long)]
         json: bool,
     },
+    /// Pares de trechos duplicados (jscpd).
+    #[command(name = "duplicates_literal")]
+    DuplicatesLiteral {
+        /// Caminho relativo à raiz (padrão: a raiz).
+        #[arg(long)]
+        path: Option<String>,
+        /// Quantos pares listar (padrão: config general.top_n).
+        #[arg(long, value_name = "N")]
+        top_n: Option<usize>,
+        /// Mínimo de tokens (padrão: config jscpd.min_tokens).
+        #[arg(long, value_name = "N")]
+        min_tokens: Option<u32>,
+        /// Filtra pares pelo formato do jscpd (ex.: `dart`, `rust`).
+        #[arg(long)]
+        lang: Option<String>,
+        /// Imprime o `JscpdReport` filtrado em JSON em vez do texto.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[cfg(test)]
@@ -106,7 +125,7 @@ mod tests {
             .expect("sem report")
             .render_help()
             .to_string();
-        for nome in ["health_summary", "largest_units"] {
+        for nome in ["health_summary", "largest_units", "duplicates_literal"] {
             assert!(
                 ajuda_report.contains(nome),
                 "report sem {nome}:\n{ajuda_report}"

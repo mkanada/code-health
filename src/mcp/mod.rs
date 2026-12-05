@@ -2,9 +2,10 @@ pub mod params;
 pub mod server;
 
 pub use server::{
-    CodeHealth, Ctx, HEALTH_SUMMARY_BUDGET_TOKENS, LARGEST_UNITS_BUDGET_TOKENS, PING_BUDGET_TOKENS,
-    tool_health_summary, tool_health_summary_with_bin, tool_largest_units,
-    tool_largest_units_with_bin, tool_ping,
+    CodeHealth, Ctx, DUPLICATES_LITERAL_BUDGET_TOKENS, HEALTH_SUMMARY_BUDGET_TOKENS,
+    LARGEST_UNITS_BUDGET_TOKENS, PING_BUDGET_TOKENS, tool_duplicates_literal,
+    tool_duplicates_literal_with_bin, tool_health_summary, tool_health_summary_with_bin,
+    tool_health_summary_with_bins, tool_largest_units, tool_largest_units_with_bin, tool_ping,
 };
 
 use std::sync::Arc;

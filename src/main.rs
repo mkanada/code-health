@@ -4,9 +4,9 @@ use std::path::PathBuf;
 use clap::Parser;
 use code_health::{
     cli::{Cli, Command, ReportTool},
-    collectors::scc,
+    collectors::{jscpd, scc},
     config::Config,
-    mcp::params::{Common, HealthSummaryParams, LargestUnitsParams},
+    mcp::params::{Common, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams},
     root::Root,
 };
 use tracing_subscriber::{EnvFilter, fmt};
@@ -97,6 +97,40 @@ fn cmd_report(raiz: &Root, config: &Config, tool: &ReportTool) -> i32 {
                 texto.is_error(),
             )
         }
+        ReportTool::DuplicatesLiteral {
+            path,
+            top_n,
+            min_tokens,
+            lang,
+            json,
+        } => {
+            let params = DuplicatesLiteralParams {
+                common: Common {
+                    path: path.clone(),
+                    top_n: *top_n,
+                },
+                min_tokens: *min_tokens,
+                lang: lang.clone(),
+            };
+            if *json {
+                return report_json_jscpd(
+                    raiz,
+                    config,
+                    path.as_deref(),
+                    *min_tokens,
+                    lang.as_deref(),
+                );
+            }
+            let ctx = code_health::mcp::Ctx {
+                root: raiz.clone(),
+                config: config.clone(),
+            };
+            let texto = code_health::mcp::tool_duplicates_literal(&ctx, &params);
+            sai_texto(
+                &texto.render(code_health::mcp::DUPLICATES_LITERAL_BUDGET_TOKENS),
+                texto.is_error(),
+            )
+        }
     }
 }
 
@@ -127,6 +161,46 @@ fn report_json_scc(raiz: &Root, config: &Config, path: Option<&str>, lang: Optio
     if let Some(filtro) = lang {
         let quer = filtro.to_lowercase();
         relatorio.files.retain(|f| f.lang.to_lowercase() == quer);
+    }
+    match serde_json::to_string_pretty(&relatorio) {
+        Ok(json) => {
+            println!("{json}");
+            0
+        }
+        Err(e) => {
+            eprintln!("não foi possível serializar o relatório: {e:#}");
+            1
+        }
+    }
+}
+
+/// Imprime o `JscpdReport` filtrado (escopo + `general.exclude` + `lang`) em JSON.
+fn report_json_jscpd(
+    raiz: &Root,
+    config: &Config,
+    path: Option<&str>,
+    min_tokens: Option<u32>,
+    lang: Option<&str>,
+) -> i32 {
+    let abs = match raiz.resolve(path) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e:#}");
+            return 1;
+        }
+    };
+    let min = min_tokens.unwrap_or(config.jscpd.min_tokens as u32);
+    let mut relatorio = match jscpd::collect(raiz, &abs, config, min) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("{e:#}");
+            return 1;
+        }
+    };
+    relatorio = jscpd::filtrar_excluidos(relatorio, &config.general.exclude);
+    if let Some(filtro) = lang {
+        let quer = filtro.to_lowercase();
+        relatorio.clones.retain(|c| c.format.to_lowercase() == quer);
     }
     match serde_json::to_string_pretty(&relatorio) {
         Ok(json) => {

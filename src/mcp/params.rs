@@ -24,6 +24,17 @@ pub struct HealthSummaryParams {
     pub common: Common,
 }
 
+/// Parâmetros da tool `duplicates_literal`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct DuplicatesLiteralParams {
+    #[serde(flatten)]
+    pub common: Common,
+    /// Mínimo de tokens para contar como duplicação (padrão: jscpd.min_tokens).
+    pub min_tokens: Option<u32>,
+    /// Filtra pares pelo formato do jscpd (ex.: `dart`, `rust`).
+    pub lang: Option<String>,
+}
+
 /// Parâmetros da tool `largest_units`.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 pub struct LargestUnitsParams {
@@ -59,6 +70,16 @@ mod tests {
         let json = serde_json::to_value(&schema).unwrap();
         let props = json.get("properties").expect("sem properties");
         for campo in ["path", "top_n", "kind", "lang"] {
+            assert!(props.get(campo).is_some(), "sem {campo}: {json}");
+        }
+    }
+
+    #[test]
+    fn duplicates_literal_tem_min_tokens_e_lang() {
+        let schema = schemars::schema_for!(DuplicatesLiteralParams);
+        let json = serde_json::to_value(&schema).unwrap();
+        let props = json.get("properties").expect("sem properties");
+        for campo in ["path", "top_n", "min_tokens", "lang"] {
             assert!(props.get(campo).is_some(), "sem {campo}: {json}");
         }
     }

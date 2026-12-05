@@ -5,7 +5,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::{config::Config, root::Root, runner};
+use crate::{collectors::exclude, config::Config, root::Root, runner};
 
 /// Uma linha do relatório do `scc --by-file`: caminho relativo à raiz, com `/`.
 #[derive(Debug, Clone, Serialize)]
@@ -64,7 +64,7 @@ pub fn collect_with_bin(
             continue;
         }
         args.push("--not-match".to_string());
-        args.push(glob_para_regex(padrao));
+        args.push(exclude::glob_para_regex(padrao));
     }
     let args_ref: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let timeout = Duration::from_secs(cfg.general.timeout_secs);
@@ -150,71 +150,8 @@ pub fn parse(json: &str, cwd: &Path, root: &Root) -> Result<SccReport, CollectEr
 pub fn filtrar_excluidos(files: Vec<FileStat>, exclude: &[String]) -> Vec<FileStat> {
     files
         .into_iter()
-        .filter(|f| !casa_exclusao(&f.path, exclude))
+        .filter(|f| !exclude::excluido_por(&f.path, exclude))
         .collect()
-}
-
-fn casa_exclusao(rel: &str, exclude: &[String]) -> bool {
-    exclude.iter().any(|p| casa_padrao(rel, p))
-}
-
-fn casa_padrao(rel: &str, padrao: &str) -> bool {
-    if let Some(dir) = padrao.strip_suffix('/') {
-        return rel == dir || rel.starts_with(&format!("{dir}/"));
-    }
-    if !padrao.contains('/') {
-        // Sem barra: casa contra o nome base (ex.: `*.g.dart`).
-        let base = rel.rsplit('/').next().unwrap_or(rel);
-        return casa_glob(base, padrao);
-    }
-    casa_glob(rel, padrao)
-}
-
-/// Glob simples (`*`, `?`) para filtrar no `parse`.
-fn casa_glob(texto: &str, padrao: &str) -> bool {
-    let t: Vec<char> = texto.chars().collect();
-    let p: Vec<char> = padrao.chars().collect();
-    casa_glob_rec(&t, &p)
-}
-
-fn casa_glob_rec(t: &[char], p: &[char]) -> bool {
-    if p.is_empty() {
-        return t.is_empty();
-    }
-    if p[0] == '*' {
-        // `*` casa com zero ou mais chars (inclui `/`, como no gitignore simples).
-        for i in 0..=t.len() {
-            if casa_glob_rec(&t[i..], &p[1..]) {
-                return true;
-            }
-        }
-        return false;
-    }
-    if t.is_empty() {
-        return false;
-    }
-    if p[0] == '?' || p[0] == t[0] {
-        return casa_glob_rec(&t[1..], &p[1..]);
-    }
-    false
-}
-
-/// Traduz um glob de `general.exclude` para a regex do `scc --not-match`.
-fn glob_para_regex(padrao: &str) -> String {
-    let sem_barra = padrao.strip_suffix('/').unwrap_or(padrao);
-    let mut re = String::new();
-    for c in sem_barra.chars() {
-        match c {
-            '*' => re.push_str(".*"),
-            '?' => re.push('.'),
-            '.' | '+' | '(' | ')' | '|' | '^' | '$' | '{' | '}' | '[' | ']' | '\\' => {
-                re.push('\\');
-                re.push(c);
-            }
-            outro => re.push(outro),
-        }
-    }
-    re
 }
 
 // --- Formato real do `scc --by-file --format json` (amostra P01) ---

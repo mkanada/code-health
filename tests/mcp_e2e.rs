@@ -115,6 +115,16 @@ fn confere_linha(linha: &str) {
     );
 }
 
+/// `jscpd` no PATH? (o e2e do P05 pula a chamada sem ele).
+fn which_jscpd() -> bool {
+    let Some(paths) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&paths)
+        .map(|d| d.join("jscpd"))
+        .any(|c| c.is_file())
+}
+
 /// `scc` no PATH? (o e2e do P04 pula a chamada sem ele).
 fn which_scc() -> bool {
     let Some(paths) = std::env::var_os("PATH") else {
@@ -157,7 +167,12 @@ fn conversa_completa() {
         .iter()
         .filter_map(|t| t.get("name").and_then(|n| n.as_str()))
         .collect();
-    for esperado in ["ping", "health_summary", "largest_units"] {
+    for esperado in [
+        "ping",
+        "health_summary",
+        "largest_units",
+        "duplicates_literal",
+    ] {
         assert!(nomes.contains(&esperado), "sem tool {esperado}: {nomes:?}");
     }
     let ping = tools
@@ -215,6 +230,13 @@ fn conversa_completa() {
             texto.contains("Totais por linguagem"),
             "health_summary sem totais: {resp}"
         );
+        // P05: a linha de duplicação vem junto (jscpd presente aqui).
+        if which_jscpd() {
+            assert!(
+                texto.contains("Duplicação literal:"),
+                "health_summary sem duplicação: {resp}"
+            );
+        }
         assert_ne!(
             resp.pointer("/result/isError"),
             Some(&serde_json::Value::Bool(true)),
@@ -224,6 +246,30 @@ fn conversa_completa() {
         eprintln!("pulando: scc ausente");
     }
 
-    // 6. Fecha o stdin → sai com 0 em menos de 2 s, só JSON no stdout.
+    // 6. duplicates_literal no mini → 2 pares plantados (P05).
+    // Pula se o `jscpd` não estiver instalado.
+    if which_jscpd() {
+        let resp = sessao.chama(
+            "tools/call",
+            serde_json::json!({"name": "duplicates_literal", "arguments": {}}),
+        );
+        let texto = resp
+            .pointer("/result/content/0/text")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        assert!(
+            texto.contains("Duplicação literal:"),
+            "duplicates_literal sem cabeçalho: {resp}"
+        );
+        assert_ne!(
+            resp.pointer("/result/isError"),
+            Some(&serde_json::Value::Bool(true)),
+            "duplicates_literal com isError: {resp}"
+        );
+    } else {
+        eprintln!("pulando: jscpd ausente");
+    }
+
+    // 7. Fecha o stdin → sai com 0 em menos de 2 s, só JSON no stdout.
     sessao.fecha_e_espera();
 }

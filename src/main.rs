@@ -6,7 +6,9 @@ use code_health::{
     cli::{Cli, Command, ReportTool},
     collectors::{clippy, jscpd, rust_ws, scc, shear},
     config::Config,
-    mcp::params::{Common, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams},
+    mcp::params::{
+        Common, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams, SnapshotParams,
+    },
     root::Root,
 };
 use tracing_subscriber::{EnvFilter, fmt};
@@ -36,7 +38,7 @@ async fn main() {
         },
         Command::Report { tool } => cmd_report(&raiz, &config, tool),
         Command::Check { .. } => ainda_nao("P14"),
-        Command::Snapshot { .. } => ainda_nao("P08"),
+        Command::Snapshot { label } => cmd_snapshot(&raiz, &config, label),
         Command::Calibrate { .. } => ainda_nao("P12"),
     };
     std::process::exit(codigo);
@@ -424,6 +426,23 @@ fn fmt_milhar(n: usize) -> String {
         saida.push(c);
     }
     saida.chars().rev().collect()
+}
+
+/// `snapshot`: grava as métricas atuais no SQLite (P08).
+fn cmd_snapshot(raiz: &Root, config: &Config, label: &Option<String>) -> i32 {
+    let ctx = code_health::mcp::Ctx {
+        root: raiz.clone(),
+        config: config.clone(),
+    };
+    let params = SnapshotParams {
+        label: label.clone(),
+        refresh: None,
+    };
+    let texto = code_health::mcp::tool_snapshot(&ctx, &params);
+    sai_texto(
+        &texto.render(code_health::mcp::SNAPSHOT_BUDGET_TOKENS),
+        texto.is_error(),
+    )
 }
 
 /// Texto no stdout + saída 0; erro no stderr + saída 1 (stdout vazio).

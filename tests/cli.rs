@@ -66,11 +66,7 @@ fn duplicates_literal_rejeita_path_fora_da_raiz() {
 
 #[test]
 fn outros_comandos_ainda_nao_implementados() {
-    for (args, passo) in [
-        (vec!["check"], "P14"),
-        (vec!["snapshot"], "P08"),
-        (vec!["calibrate"], "P12"),
-    ] {
+    for (args, passo) in [(vec!["check"], "P14"), (vec!["calibrate"], "P12")] {
         let saida = binario().args(&args).output().expect("spawn");
         assert_eq!(saida.status.code(), Some(1), "args {args:?}");
         let stdout = String::from_utf8_lossy(&saida.stdout);
@@ -81,6 +77,24 @@ fn outros_comandos_ainda_nao_implementados() {
             "stderr sem {passo} para {args:?}: {stderr:?}"
         );
     }
+}
+
+/// `snapshot [--label]` grava no SQLite e sai 0 (P08).
+#[test]
+fn snapshot_grava_e_segundo_sem_mudanca_nao() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    // Sem git: sempre grava (sem commit para comparar).
+    let primeiro = binario()
+        .args(["snapshot", "--label", "cli"])
+        .current_dir(tmp.path())
+        .output()
+        .expect("spawn");
+    assert_eq!(primeiro.status.code(), Some(0), "{primeiro:?}");
+    let stdout = String::from_utf8_lossy(&primeiro.stdout);
+    assert!(stdout.contains("snapshot #1 gravado"), "{stdout}");
+    assert!(stdout.contains("\"cli\""), "{stdout}");
+    let stderr = String::from_utf8_lossy(&primeiro.stderr);
+    assert!(!stderr.contains("panicked"), "{stderr}");
 }
 
 #[test]

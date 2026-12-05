@@ -11,7 +11,7 @@ use rmcp::{
 
 use super::params::{
     DeadCodeParams, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams,
-    LintSummaryParams, PingParams,
+    LintSummaryParams, PingParams, SnapshotParams, TrendParams,
 };
 use crate::{
     collectors::{
@@ -25,6 +25,7 @@ use crate::{
     report::{ToolText, fmt_br},
     root::Root,
     runner,
+    store::{self, Metrica, Store},
 };
 
 /// Teto de tokens da tool `ping` (a menor da tabela da especificação).
@@ -39,6 +40,10 @@ pub const DUPLICATES_LITERAL_BUDGET_TOKENS: usize = 1500;
 pub const DEAD_CODE_BUDGET_TOKENS: usize = 1000;
 /// Teto de tokens da tool `lint_summary` (tabela da especificação).
 pub const LINT_SUMMARY_BUDGET_TOKENS: usize = 1000;
+/// Teto de tokens da tool `snapshot` (tabela da especificação).
+pub const SNAPSHOT_BUDGET_TOKENS: usize = 200;
+/// Teto de tokens da tool `trend` (tabela da especificação).
+pub const TREND_BUDGET_TOKENS: usize = 500;
 
 /// Contexto compartilhado das tools: raiz, config e (a partir do P08) o banco.
 #[derive(Debug, Clone)]
@@ -234,6 +239,60 @@ impl CodeHealth {
             }
         }
     }
+
+    /// Métricas atuais gravadas no SQLite, ligadas ao commit.
+    #[tool(
+        name = "snapshot",
+        description = "Grava as métricas atuais no SQLite (histórico ligado ao commit)."
+    )]
+    pub async fn snapshot(&self, params: Parameters<SnapshotParams>) -> CallToolResult {
+        let ctx = self.ctx.clone();
+        let pedido = params.0;
+        let saida = tokio::task::spawn_blocking(move || tool_snapshot(&ctx, &pedido)).await;
+        match saida {
+            Ok(texto) => {
+                let corpo = texto.render(SNAPSHOT_BUDGET_TOKENS);
+                if texto.is_error() {
+                    CallToolResult::error(vec![ContentBlock::text(corpo)])
+                } else {
+                    CallToolResult::success(vec![ContentBlock::text(corpo)])
+                }
+            }
+            Err(e) => {
+                tracing::error!("pânico em snapshot: {e}");
+                CallToolResult::error(vec![ContentBlock::text(format!(
+                    "erro interno em snapshot: {e}"
+                ))])
+            }
+        }
+    }
+
+    /// Série de uma métrica pelos snapshots.
+    #[tool(
+        name = "trend",
+        description = "Série de uma métrica (ex.: code, dup_pct, lints) pelos snapshots."
+    )]
+    pub async fn trend(&self, params: Parameters<TrendParams>) -> CallToolResult {
+        let ctx = self.ctx.clone();
+        let pedido = params.0;
+        let saida = tokio::task::spawn_blocking(move || tool_trend(&ctx, &pedido)).await;
+        match saida {
+            Ok(texto) => {
+                let corpo = texto.render(TREND_BUDGET_TOKENS);
+                if texto.is_error() {
+                    CallToolResult::error(vec![ContentBlock::text(corpo)])
+                } else {
+                    CallToolResult::success(vec![ContentBlock::text(corpo)])
+                }
+            }
+            Err(e) => {
+                tracing::error!("pânico em trend: {e}");
+                CallToolResult::error(vec![ContentBlock::text(format!(
+                    "erro interno em trend: {e}"
+                ))])
+            }
+        }
+    }
 }
 
 #[tool_handler]
@@ -327,6 +386,8 @@ pub fn tool_health_summary_completo(
         rel.clone()
     };
     let cabecalho_base = format!("code-health · {nome} @ {git}\nEscopo: {escopo}");
+    // Variação histórica (P08): snapshot anterior ao HEAD, se houver.
+    let (delta, sem_historico) = delta_anterior(ctx);
     // A parte de duplicação não depende do `scc`: calcula antes.
     let dup = resumo_duplicacao(ctx, &abs, &rel, jscpd_bin);
     // Lento (Rust + Dart) também não depende do `scc`.
@@ -352,7 +413,16 @@ pub fn tool_health_summary_completo(
                     .retain(|f| f.path == escopo || f.path.starts_with(&prefixo));
             }
             monta_health_summary(
-                &nome, &git, &escopo, &relatorio, top_n, &ctx.root, &dup, &lento,
+                &nome,
+                &git,
+                &escopo,
+                &relatorio,
+                top_n,
+                &ctx.root,
+                &dup,
+                &lento,
+                delta.as_ref(),
+                sem_historico,
             )
         }
         Err(CollectError::Unavailable(motivo)) => {
@@ -365,6 +435,9 @@ pub fn tool_health_summary_completo(
             cab.push_str(&lento.linha_sem_uso());
             cab.push('\n');
             cab.push_str(&lento.linha_lints());
+            if sem_historico {
+                cab.push_str("\nSem snapshot anterior; rode snapshot para começar o histórico");
+            }
             let mut texto = ToolText::new(cab);
             texto.push_warning(motivo);
             if let DupResumo::Aviso(m) = &dup {
@@ -910,6 +983,481 @@ pub fn tool_lint_summary_completo(
     texto
 }
 
+/// Lógica da tool `snapshot` (binários reais).
+pub fn tool_snapshot(ctx: &Ctx, p: &SnapshotParams) -> ToolText {
+    tool_snapshot_completo(
+        ctx,
+        p,
+        "scc",
+        "jscpd",
+        "cargo",
+        "cargo-shear",
+        "dart",
+        "dart",
+        None,
+    )
+}
+
+/// Variante com todos os binários injetáveis (testes herméticos, como as
+/// outras tools `_completo`).
+#[allow(clippy::too_many_arguments)]
+pub fn tool_snapshot_completo(
+    ctx: &Ctx,
+    p: &SnapshotParams,
+    scc_bin: &str,
+    jscpd_bin: &str,
+    cargo_bin: &str,
+    shear_bin: &str,
+    dart_bin: &str,
+    dcl_bin: &str,
+    dcl_forcado: Option<dart_linter::DclComo>,
+) -> ToolText {
+    let inicio = std::time::Instant::now();
+    let raiz = ctx.root.path();
+    let refresh = p.refresh.unwrap_or(true);
+    // Estado do git ANTES dos coletores: o `cargo` cria `Cargo.lock` ao
+    // rodar (byproduct fora do `.code-health/`), e ele não pode contar
+    // como sujeira do usuário nem quebrar o `nada mudou`.
+    let head = git_head(&ctx.root);
+    let branch = git_branch(&ctx.root);
+    let sujo = git_sujos(&ctx.root);
+    let mut avisos = Vec::new();
+    // scc (repo inteiro; o snapshot é sempre da raiz).
+    let scc_rel = match scc::collect_with_bin(&ctx.root, raiz, &ctx.config, scc_bin) {
+        Ok(mut rel) => {
+            rel.files = scc::filtrar_excluidos(rel.files, &ctx.config.general.exclude);
+            Some(rel)
+        }
+        Err(CollectError::Unavailable(motivo)) => {
+            avisos.push(motivo);
+            None
+        }
+    };
+    // jscpd (política `fast`, igual às outras tools).
+    let min_tokens = ctx.config.jscpd.min_tokens as u32;
+    let jscpd_rel = match relatorio_jscpd(ctx, raiz, "", min_tokens, jscpd_bin) {
+        Ok(rel) => Some(rel),
+        Err(jscpd::CollectError::Unavailable(motivo)) => {
+            avisos.push(motivo);
+            None
+        }
+    };
+    // Lentos (aqui rodam de verdade por padrão: `refresh` true).
+    let lento = coleta_lenta(
+        ctx,
+        raiz,
+        refresh,
+        cargo_bin,
+        shear_bin,
+        dart_bin,
+        dcl_bin,
+        dcl_forcado,
+    );
+    avisos.extend(lento.avisos.iter().cloned());
+    let metricas = monta_metricas(&ctx.root, scc_rel.as_ref(), jscpd_rel.as_ref(), &lento);
+    let mut loja = match Store::open(&ctx.root) {
+        Ok(l) => l,
+        Err(e) => return ToolText::error(format!("histórico indisponível: {e:#}")),
+    };
+    // Sem mudança desde o último (mesmo commit, limpo, sem rótulo novo):
+    // não grava.
+    if let Ok(Some(ultimo)) = loja.ultimo_snapshot()
+        && head.is_some()
+        && ultimo.commit_sha == head
+        && sujo == 0
+        && (p.label.is_none() || p.label == ultimo.label)
+    {
+        let mut texto = ToolText::new(format!("nada mudou desde o snapshot #{}", ultimo.id));
+        for aviso in avisos {
+            texto.push_warning(aviso);
+        }
+        return texto;
+    }
+    let (ts, _) = store::agora();
+    let id = match loja.gravar_snapshot(
+        &ts,
+        head.as_deref(),
+        branch.as_deref(),
+        p.label.as_deref(),
+        sujo > 0,
+        &metricas,
+    ) {
+        Ok(id) => id,
+        Err(e) => return ToolText::error(format!("histórico indisponível: {e:#}")),
+    };
+    let segundos = inicio.elapsed().as_secs_f64().ceil() as u64;
+    let estado = if sujo == 0 { "limpo" } else { "sujo" };
+    let mut cab = format!(
+        "snapshot #{id} gravado · {} ({}, {estado})",
+        head.as_deref()
+            .map(|h| h.chars().take(7).collect::<String>())
+            .unwrap_or_else(|| "sem git".to_string()),
+        branch.as_deref().unwrap_or("sem branch"),
+    );
+    if let Some(rotulo) = p.label.as_deref() {
+        cab.push_str(&format!(" · \"{rotulo}\""));
+    }
+    cab.push_str(&format!(" · {segundos} s"));
+    let mut texto = ToolText::new(cab);
+    for aviso in avisos {
+        texto.push_warning(aviso);
+    }
+    texto
+}
+
+/// Monta as linhas de `metrics` a partir dos relatórios já coletados.
+fn monta_metricas(
+    root: &Root,
+    scc_rel: Option<&SccReport>,
+    jscpd_rel: Option<&JscpdReport>,
+    lento: &Lento,
+) -> Vec<Metrica> {
+    let mut metricas = Vec::new();
+    if let Some(rel) = scc_rel {
+        let mut soma = (0u64, 0u64, 0u64, 0u64, 0u64);
+        for f in &rel.files {
+            soma.0 += 1;
+            soma.1 += f.code;
+            soma.2 += f.comment;
+            soma.3 += f.blank;
+            soma.4 += f.complexity;
+        }
+        for (key, valor) in [
+            ("files", soma.0 as f64),
+            ("code", soma.1 as f64),
+            ("comment", soma.2 as f64),
+            ("blank", soma.3 as f64),
+            ("complexity", soma.4 as f64),
+        ] {
+            metricas.push(Metrica::nova("repo", ".", key, valor));
+        }
+        // Por linguagem.
+        let mut por_lang: HashMap<String, (u64, u64, u64, u64, u64)> = HashMap::new();
+        for f in &rel.files {
+            let e = por_lang.entry(f.lang.clone()).or_default();
+            e.0 += 1;
+            e.1 += f.code;
+            e.2 += f.comment;
+            e.3 += f.blank;
+            e.4 += f.complexity;
+        }
+        for (lang, (files, code, comment, blank, complexity)) in &por_lang {
+            for (key, valor) in [
+                ("files", *files as f64),
+                ("code", *code as f64),
+                ("comment", *comment as f64),
+                ("blank", *blank as f64),
+                ("complexity", *complexity as f64),
+            ] {
+                metricas.push(Metrica::nova("lang", lang, key, valor));
+            }
+        }
+        // Por pacote/crate e por arquivo (só `code` e `complexity`).
+        let pacotes = Packages::build(root);
+        let mut por_pkg: HashMap<String, (u64, u64, u64, u64, u64)> = HashMap::new();
+        for f in &rel.files {
+            let nome = pacotes.get(&f.path).unwrap_or_else(|| ".".to_string());
+            let e = por_pkg.entry(nome).or_default();
+            e.0 += 1;
+            e.1 += f.code;
+            e.2 += f.comment;
+            e.3 += f.blank;
+            e.4 += f.complexity;
+        }
+        for (pkg, (files, code, comment, blank, complexity)) in &por_pkg {
+            for (key, valor) in [
+                ("files", *files as f64),
+                ("code", *code as f64),
+                ("comment", *comment as f64),
+                ("blank", *blank as f64),
+                ("complexity", *complexity as f64),
+            ] {
+                metricas.push(Metrica::nova("package", pkg, key, valor));
+            }
+        }
+        for f in &rel.files {
+            metricas.push(Metrica::nova("file", &f.path, "code", f.code as f64));
+            metricas.push(Metrica::nova(
+                "file",
+                &f.path,
+                "complexity",
+                f.complexity as f64,
+            ));
+        }
+    }
+    if let Some(rel) = jscpd_rel {
+        metricas.push(Metrica::nova("repo", ".", "dup_pct", rel.percentage));
+        metricas.push(Metrica::nova(
+            "repo",
+            ".",
+            "dup_pairs",
+            rel.clones.len() as f64,
+        ));
+        metricas.push(Metrica::nova(
+            "repo",
+            ".",
+            "dup_lines",
+            rel.duplicated_lines as f64,
+        ));
+    }
+    // Lints: total + as 30 regras mais frequentes (para não inchar).
+    let mut por_regra: HashMap<String, usize> = HashMap::new();
+    for h in &lento.lints {
+        *por_regra.entry(mostra_regra(h)).or_default() += 1;
+    }
+    metricas.push(Metrica::nova(
+        "repo",
+        ".",
+        "lints",
+        lento.lints.len() as f64,
+    ));
+    let mut regras: Vec<(String, usize)> = por_regra.into_iter().collect();
+    regras.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    for (regra, n) in regras.into_iter().take(30) {
+        metricas.push(Metrica::nova(
+            "repo",
+            ".",
+            &format!("lints.{regra}"),
+            n as f64,
+        ));
+    }
+    metricas.push(Metrica::nova(
+        "repo",
+        ".",
+        "dead_items",
+        lento.sem_uso.len() as f64,
+    ));
+    metricas
+}
+
+/// Lógica da tool `trend` (binários reais não entram aqui; só o banco).
+pub fn tool_trend(ctx: &Ctx, p: &TrendParams) -> ToolText {
+    let scope = p.scope.as_deref().unwrap_or("repo");
+    if !["repo", "lang", "package", "file"].contains(&scope) {
+        return ToolText::error("escopo deve ser \"repo\", \"lang\", \"package\" ou \"file\"");
+    }
+    let nome_escopo = match scope {
+        "repo" => ".".to_string(),
+        _ => match p.scope_name.as_deref() {
+            Some(n) => n.to_string(),
+            None => {
+                return ToolText::error(format!("informe scope_name para scope=\"{scope}\""));
+            }
+        },
+    };
+    let last_n = p.last_n.unwrap_or(10);
+    if last_n == 0 {
+        return ToolText::error("last_n deve ser ≥ 1");
+    }
+    let loja = match Store::open(&ctx.root) {
+        Ok(l) => l,
+        Err(e) => return ToolText::error(format!("histórico indisponível: {e:#}")),
+    };
+    let pontos = match loja.serie(&p.metric, scope, &nome_escopo, last_n) {
+        Ok(pontos) => pontos,
+        Err(e) => return ToolText::error(format!("histórico indisponível: {e:#}")),
+    };
+    if pontos.is_empty() {
+        let chaves = loja.chaves(Some(scope)).unwrap_or_default();
+        if chaves.iter().any(|c| c == &p.metric) {
+            return ToolText::new(format!(
+                "sem dados de {} ({scope}{}) nos últimos snapshots",
+                p.metric,
+                nome_para_titulo(scope, &nome_escopo),
+            ));
+        }
+        let lista = if chaves.is_empty() {
+            "nenhuma ainda — rode snapshot".to_string()
+        } else {
+            chaves.join(", ")
+        };
+        return ToolText::new(format!(
+            "métrica desconhecida: {} ({scope}); chaves: {lista}",
+            p.metric,
+        ));
+    }
+    let titulo_escopo = match scope {
+        "repo" => "repo".to_string(),
+        _ => format!("{scope} {nome_escopo}"),
+    };
+    let n = pontos.len();
+    let cab = if n == 1 {
+        format!("{} ({titulo_escopo}) — último 1 snapshot", p.metric)
+    } else {
+        format!("{} ({titulo_escopo}) — últimos {n} snapshots", p.metric)
+    };
+    let mut corpo = cab;
+    for (i, ponto) in pontos.iter().enumerate() {
+        let mut linha = format!(
+            "#{}  {} {}   {}",
+            ponto.id,
+            ponto.ts.chars().take(10).collect::<String>(),
+            ponto
+                .commit_sha
+                .as_deref()
+                .map(|h| h.chars().take(7).collect::<String>())
+                .unwrap_or_else(|| "sem git".to_string()),
+            fmt_valor(ponto.valor),
+        );
+        if i > 0 {
+            let anterior = pontos[i - 1].valor;
+            if let Some(pct) = variacao_pct(anterior, ponto.valor) {
+                linha.push_str(&format!("   {}", fmt_pct_sinal(pct)));
+            }
+        }
+        if i + 1 == n
+            && n > 1
+            && let Some(total) = variacao_pct(pontos[0].valor, ponto.valor)
+        {
+            linha.push_str(&format!("    total: {}", fmt_pct_sinal(total)));
+        }
+        corpo.push('\n');
+        corpo.push_str(&linha);
+    }
+    ToolText::new(corpo)
+}
+
+/// Nome do escopo para a mensagem de `sem dados`: `(lang Rust)`.
+fn nome_para_titulo(scope: &str, nome: &str) -> String {
+    if scope == "repo" {
+        String::new()
+    } else {
+        format!(" {nome}")
+    }
+}
+
+/// Variação percentual (`None` quando a base é zero).
+fn variacao_pct(base: f64, atual: f64) -> Option<f64> {
+    if base == 0.0 {
+        None
+    } else {
+        Some((atual - base) / base * 100.0)
+    }
+}
+
+/// `+0,9%` / `-2,4%` (uma casa, vírgula brasileira).
+fn fmt_pct_sinal(pct: f64) -> String {
+    format!("{pct:+.1}").replace('.', ",") + "%"
+}
+
+/// Valor da série: inteiro com milhar brasileiro, fração com uma casa.
+fn fmt_valor(v: f64) -> String {
+    if (v - v.round()).abs() < 0.000_5 {
+        fmt_br(v.round() as u64)
+    } else {
+        format!("{v:.1}").replace('.', ",")
+    }
+}
+
+/// Variação do `health_summary`: valores do snapshot anterior + id e idade.
+struct Delta {
+    snap_id: i64,
+    idade: String,
+    valores: HashMap<(String, String, String), f64>,
+}
+
+/// Acha o snapshot anterior ao estado atual: o mais recente cujo commit é
+/// ancestral de HEAD (`git merge-base --is-ancestor`); se nenhum for, o mais
+/// recente. Pula o snapshot que representa o próprio estado atual (mesmo
+/// commit, limpo no snapshot e limpo agora: a variação seria zero). Devolve
+/// `None` quando não há snapshot algum (o chamador mostra a linha de
+/// `Sem snapshot anterior` quando `sem_historico` é true).
+fn delta_anterior(ctx: &Ctx) -> (Option<Delta>, bool) {
+    let loja = match Store::open(&ctx.root) {
+        Ok(l) => l,
+        Err(e) => {
+            tracing::warn!("histórico indisponível: {e:#}");
+            return (None, false);
+        }
+    };
+    let lista = match loja.snapshots_recentes(0) {
+        Ok(l) => l,
+        Err(e) => {
+            tracing::warn!("histórico indisponível: {e:#}");
+            return (None, false);
+        }
+    };
+    if lista.is_empty() {
+        return (None, true);
+    }
+    let head = git_head(&ctx.root);
+    let limpo_agora = git_sujos(&ctx.root) == 0;
+    let mut escolhido: Option<&store::Snapshot> = None;
+    for s in &lista {
+        let estado_atual = head
+            .as_deref()
+            .is_some_and(|h| s.commit_sha.as_deref() == Some(h))
+            && limpo_agora
+            && !s.dirty;
+        if estado_atual {
+            continue;
+        }
+        let ancestral = match (s.commit_sha.as_deref(), head.as_deref()) {
+            (Some(c), Some(h)) => eh_ancestral(&ctx.root, c, h),
+            // Sem git de um dos lados: sem como checar, aceita.
+            _ => true,
+        };
+        if ancestral {
+            escolhido = Some(s);
+            break;
+        }
+    }
+    // Nenhum ancestral (ex.: HEAD antigo com snapshots à frente): o mais
+    // recente, como manda o passo.
+    let snap = escolhido.or(lista.first()).expect("não vazio");
+    let valores = loja.metricas_do_snapshot(snap.id).unwrap_or_default();
+    let (_, agora_epoch) = store::agora();
+    let idade = store::parse_ts(&snap.ts)
+        .map(|t| store::idade_humana_entre(agora_epoch, t))
+        .unwrap_or_else(|| "há algum tempo".to_string());
+    (
+        Some(Delta {
+            snap_id: snap.id,
+            idade,
+            valores,
+        }),
+        false,
+    )
+}
+
+/// Sufixo de variação (` (+2,4% desde #11, há 3 dias)`); vazio sem base.
+fn sufixo_delta(delta: Option<&Delta>, scope: &str, nome: &str, key: &str, atual: f64) -> String {
+    let Some(d) = delta else {
+        return String::new();
+    };
+    let chave = (scope.to_string(), nome.to_string(), key.to_string());
+    let Some(&base) = d.valores.get(&chave) else {
+        return String::new();
+    };
+    if (atual - base).abs() < 0.000_5 {
+        return String::new();
+    }
+    match variacao_pct(base, atual) {
+        Some(pct) => format!(
+            " ({} desde #{}, {})",
+            fmt_pct_sinal(pct),
+            d.snap_id,
+            d.idade
+        ),
+        None => format!(" (novo desde #{})", d.snap_id),
+    }
+}
+
+/// `true` se `commit` é ancestral de `head` (igual vale: o próprio HEAD).
+fn eh_ancestral(root: &Root, commit: &str, head: &str) -> bool {
+    if commit == head {
+        return true;
+    }
+    runner::run_tool(
+        "git",
+        &["merge-base", "--is-ancestor", commit, head],
+        root.path(),
+        Duration::from_secs(10),
+        &[],
+    )
+    .is_ok_and(|o| o.status == Some(0))
+}
+
 /// `7 itens`, `1 item`: contagem com singular.
 fn conta(n: usize) -> String {
     if n == 1 {
@@ -1006,7 +1554,8 @@ pub fn tool_largest_units_with_bin(ctx: &Ctx, p: &LargestUnitsParams, scc_bin: &
 /// Ponto de extensão (P04): as seções vêm de uma lista; os passos P05/P07/P08
 /// acrescentam aqui as deles (duplicação, sem uso, variação) sem mexer no
 /// resto. Hoje são as duas do `scc` mais a linha de duplicação do P05, as
-/// duas linhas lentas e as funções Dart do P07.
+/// duas linhas lentas e as funções Dart do P07, e a variação desde o
+/// snapshot anterior (P08).
 #[allow(clippy::too_many_arguments)]
 fn monta_health_summary(
     nome: &str,
@@ -1017,6 +1566,8 @@ fn monta_health_summary(
     root: &Root,
     dup: &DupResumo,
     lento: &Lento,
+    delta: Option<&Delta>,
+    sem_historico: bool,
 ) -> ToolText {
     // Totais por linguagem, por código (maior primeiro).
     let mut por_lang: HashMap<String, (usize, u64, u64)> = HashMap::new();
@@ -1038,9 +1589,10 @@ fn monta_health_summary(
             .iter()
             .map(|(l, n, c, x)| {
                 format!(
-                    "{l} {} arq · {} código · complexidade {}",
+                    "{l} {} arq · {} código{} · complexidade {}",
                     fmt_br(*n as u64),
                     fmt_br(*c),
+                    sufixo_delta(delta, "lang", l, "code", *c as f64),
                     fmt_br(*x)
                 )
             })
@@ -1056,7 +1608,13 @@ fn monta_health_summary(
     } else {
         por_pkg
             .iter()
-            .map(|(nome_pkg, code)| format!("{nome_pkg} {}", fmt_br(*code)))
+            .map(|(nome_pkg, code)| {
+                format!(
+                    "{nome_pkg} {}{}",
+                    fmt_br(*code),
+                    sufixo_delta(delta, "package", nome_pkg, "code", *code as f64)
+                )
+            })
             .collect::<Vec<_>>()
             .join(" · ")
     };
@@ -1075,6 +1633,9 @@ fn monta_health_summary(
     cabecalho.push_str(&lento.linha_sem_uso());
     cabecalho.push('\n');
     cabecalho.push_str(&lento.linha_lints());
+    if sem_historico {
+        cabecalho.push_str("\nSem snapshot anterior; rode snapshot para começar o histórico");
+    }
     avisos_extras.extend(lento.avisos.iter().cloned());
     let mut texto = ToolText::new(cabecalho);
     // Listas ranqueadas (cortáveis pelo orçamento).
@@ -1188,6 +1749,51 @@ fn git_resumo(root: &Root) -> String {
     } else {
         format!("{commit} (sujo: {sujos} arquivos)")
     }
+}
+
+/// SHA completo do HEAD (`None` sem git).
+fn git_head(root: &Root) -> Option<String> {
+    runner::run_tool(
+        "git",
+        &["rev-parse", "HEAD"],
+        root.path(),
+        Duration::from_secs(10),
+        &[],
+    )
+    .ok()
+    .filter(|o| o.status == Some(0))
+    .map(|o| o.stdout.trim().to_string())
+    .filter(|s| !s.is_empty())
+}
+
+/// Ramo atual (`None` sem git ou com falha).
+fn git_branch(root: &Root) -> Option<String> {
+    runner::run_tool(
+        "git",
+        &["rev-parse", "--abbrev-ref", "HEAD"],
+        root.path(),
+        Duration::from_secs(10),
+        &[],
+    )
+    .ok()
+    .filter(|o| o.status == Some(0))
+    .map(|o| o.stdout.trim().to_string())
+    .filter(|s| !s.is_empty())
+}
+
+/// Quantos arquivos sujos (`git status --porcelain`).
+fn git_sujos(root: &Root) -> usize {
+    runner::run_tool(
+        "git",
+        &["status", "--porcelain"],
+        root.path(),
+        Duration::from_secs(10),
+        &[],
+    )
+    .ok()
+    .filter(|o| o.status == Some(0))
+    .map(|o| o.stdout.lines().filter(|l| !l.trim().is_empty()).count())
+    .unwrap_or(0)
 }
 
 #[cfg(test)]

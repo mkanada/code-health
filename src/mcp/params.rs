@@ -57,6 +57,28 @@ pub struct LintSummaryParams {
     pub tool: Option<String>,
 }
 
+/// Parâmetros da tool `snapshot`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct SnapshotParams {
+    /// Rótulo do snapshot (ex.: `"antes da refatoração"`).
+    pub label: Option<String>,
+    /// `true` (padrão) roda os coletores lentos de novo e regrava o cache;
+    /// `false` usa o cache mesmo `Stale` (com aviso de idade).
+    pub refresh: Option<bool>,
+}
+
+/// Parâmetros da tool `trend`.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct TrendParams {
+    /// Métrica (ex.: `code`, `dup_pct`, `lints`).
+    pub metric: String,
+    /// Escopo: `repo` (padrão), `lang`, `package` ou `file`.
+    pub scope: Option<String>,
+    /// Nome dentro do escopo (ex.: `Rust`, `mini`, `src/a.rs`).
+    pub scope_name: Option<String>,
+    /// Quantos snapshots (padrão: 10).
+    pub last_n: Option<usize>,
+}
 /// Parâmetros da tool `largest_units`.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 pub struct LargestUnitsParams {
@@ -121,5 +143,19 @@ mod tests {
         let json = serde_json::to_value(schemars::schema_for!(LintSummaryParams)).unwrap();
         let props = json.get("properties").expect("sem properties");
         assert!(props.get("tool").is_some(), "sem tool: {json}");
+    }
+
+    #[test]
+    fn snapshot_e_trend_tem_campos() {
+        let json = serde_json::to_value(schemars::schema_for!(SnapshotParams)).unwrap();
+        let props = json.get("properties").expect("sem properties");
+        for campo in ["label", "refresh"] {
+            assert!(props.get(campo).is_some(), "sem {campo}: {json}");
+        }
+        let json = serde_json::to_value(schemars::schema_for!(TrendParams)).unwrap();
+        let props = json.get("properties").expect("sem properties");
+        for campo in ["metric", "scope", "scope_name", "last_n"] {
+            assert!(props.get(campo).is_some(), "sem {campo}: {json}");
+        }
     }
 }

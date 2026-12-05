@@ -192,6 +192,8 @@ fn conversa_completa() {
         "duplicates_literal",
         "dead_code",
         "lint_summary",
+        "snapshot",
+        "trend",
     ] {
         assert!(nomes.contains(&esperado), "sem tool {esperado}: {nomes:?}");
     }
@@ -359,6 +361,7 @@ fn path_minimo_tudo_vira_aviso() {
         "duplicates_literal",
         "dead_code",
         "lint_summary",
+        "snapshot",
     ] {
         let resp = sessao.chama(
             "tools/call",
@@ -380,5 +383,21 @@ fn path_minimo_tudo_vira_aviso() {
             );
         }
     }
+    // `trend` exige `metric`; com PATH mínimo o snapshot gravou (só com
+    // `lints`/`dead_items`, sem scc/jscpd), então a série existe.
+    let resp = sessao.chama(
+        "tools/call",
+        serde_json::json!({"name": "trend", "arguments": {"metric": "lints"}}),
+    );
+    assert_ne!(
+        resp.pointer("/result/isError"),
+        Some(&serde_json::Value::Bool(true)),
+        "trend com isError: {resp}"
+    );
+    let texto = resp
+        .pointer("/result/content/0/text")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
+    assert!(texto.contains("#1"), "{texto}");
     sessao.fecha_e_espera();
 }

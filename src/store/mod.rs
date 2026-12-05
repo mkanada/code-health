@@ -1,0 +1,434 @@
+//! Histórico em SQLite: `.code-health/health.db` (P08).
+//!
+//! `Store::open(root)` cria o banco, aplica as migrações por `PRAGMA
+//! user_version` e liga WAL + `busy_timeout` de 5 s. Todas as tabelas da
+//! especificação nascem já aqui (as de unidades e clusters ficam vazias
+//! até o P10/P13).
+//!
+//! Cada tool abre o seu próprio `Store` (operações curtas; o WAL evita
+//! `database is locked` entre duas conexões).
+
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::root::Root;
+
+/// Versão do esquema; `Store::open` migra até aqui.
+const VERSAO_ESQUEMA: u32 = 1;
+
+/// Um registro de `snapshots`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Snapshot {
+    pub id: i64,
+    pub ts: String,
+    pub commit_sha: Option<String>,
+    pub branch: Option<String>,
+    pub label: Option<String>,
+    pub dirty: bool,
+}
+
+/// Um ponto da série de `trend`: snapshot + valor da métrica.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ponto {
+    pub id: i64,
+    pub ts: String,
+    pub commit_sha: Option<String>,
+    pub valor: f64,
+}
+
+/// Histórico do repositório; abra um por operação e descarte.
+pub struct Store {
+    conn: Connection,
+}
+
+impl Store {
+    /// Abre (criando) `<raiz>/.code-health/health.db` e migra o esquema.
+    pub fn open(root: &Root) -> anyhow::Result<Self> {
+        let caminho = root.data_dir()?.join("health.db");
+        let conn = Connection::open(&caminho)?;
+        conn.busy_timeout(Duration::from_secs(5))?;
+        conn.pragma_update(None, "journal_mode", "WAL")?;
+        let mut loja = Self { conn };
+        loja.migrar()?;
+        Ok(loja)
+    }
+
+    /// `PRAGMA user_version` atual (1 depois de `open`).
+    pub fn user_version(&self) -> anyhow::Result<u32> {
+        Ok(self
+            .conn
+            .query_row("PRAGMA user_version", [], |l| l.get::<_, u32>(0))?)
+    }
+
+    fn migrar(&mut self) -> anyhow::Result<()> {
+        let versao: u32 = self
+            .conn
+            .query_row("PRAGMA user_version", [], |l| l.get(0))?;
+        if versao < 1 {
+            self.conn.execute_batch(
+                "CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY, ts TEXT NOT NULL, commit_sha TEXT, branch TEXT, label TEXT, dirty INTEGER NOT NULL);
+                 CREATE TABLE IF NOT EXISTS metrics (snapshot_id INTEGER NOT NULL REFERENCES snapshots(id), scope TEXT NOT NULL, scope_name TEXT NOT NULL, key TEXT NOT NULL, value REAL NOT NULL,
+                   PRIMARY KEY (snapshot_id, scope, scope_name, key));
+                 CREATE TABLE IF NOT EXISTS units (hash TEXT NOT NULL, lang TEXT NOT NULL, path TEXT NOT NULL, name TEXT, kind TEXT NOT NULL, start_line INTEGER, end_line INTEGER, loc INTEGER, ast_nodes INTEGER,
+                   signature TEXT, PRIMARY KEY (hash, path, start_line));
+                 CREATE TABLE IF NOT EXISTS embeddings (hash TEXT NOT NULL, model TEXT NOT NULL, dim INTEGER NOT NULL, vector BLOB NOT NULL, PRIMARY KEY (hash, model));
+                 CREATE TABLE IF NOT EXISTS clusters (id INTEGER PRIMARY KEY, snapshot_id INTEGER, members_key TEXT NOT NULL, similarity REAL, status TEXT NOT NULL DEFAULT 'aberto', reason TEXT, created TEXT);
+                 CREATE TABLE IF NOT EXISTS cluster_members (cluster_id INTEGER NOT NULL REFERENCES clusters(id), unit_hash TEXT NOT NULL, path TEXT NOT NULL, start_line INTEGER);
+                 CREATE TABLE IF NOT EXISTS file_hashes (path TEXT PRIMARY KEY, hash TEXT NOT NULL, mtime INTEGER, size INTEGER);",
+            )?;
+            self.conn
+                .pragma_update(None, "user_version", VERSAO_ESQUEMA)?;
+        }
+        Ok(())
+    }
+
+    /// O snapshot mais recente (id maior), se houver.
+    pub fn ultimo_snapshot(&self) -> anyhow::Result<Option<Snapshot>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT id, ts, commit_sha, branch, label, dirty FROM snapshots ORDER BY id DESC LIMIT 1",
+                [],
+                ler_snapshot,
+            )
+            .optional()?)
+    }
+
+    /// Snapshots do mais recente ao mais antigo (para achar o anterior ao
+    /// HEAD); `limite` 0 = todos.
+    pub fn snapshots_recentes(&self, limite: usize) -> anyhow::Result<Vec<Snapshot>> {
+        let sql = if limite == 0 {
+            "SELECT id, ts, commit_sha, branch, label, dirty FROM snapshots ORDER BY id DESC"
+                .to_string()
+        } else {
+            format!(
+                "SELECT id, ts, commit_sha, branch, label, dirty FROM snapshots ORDER BY id DESC LIMIT {limite}"
+            )
+        };
+        let mut stmt = self.conn.prepare(&sql)?;
+        let lista = stmt
+            .query_map([], ler_snapshot)?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(lista)
+    }
+
+    /// Grava o snapshot + métricas numa transação; devolve o id.
+    pub fn gravar_snapshot(
+        &mut self,
+        ts: &str,
+        commit_sha: Option<&str>,
+        branch: Option<&str>,
+        label: Option<&str>,
+        dirty: bool,
+        metricas: &[Metrica],
+    ) -> anyhow::Result<i64> {
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "INSERT INTO snapshots (ts, commit_sha, branch, label, dirty) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![ts, commit_sha, branch, label, i64::from(dirty)],
+        )?;
+        let id = tx.last_insert_rowid();
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO metrics (snapshot_id, scope, scope_name, key, value) VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?;
+            for m in metricas {
+                stmt.execute(params![id, m.scope, m.scope_name, m.key, m.value])?;
+            }
+        }
+        tx.commit()?;
+        Ok(id)
+    }
+
+    /// Série da métrica nos últimos `last_n` snapshots (do mais antigo ao    /// mais recente, para o texto sair em ordem).
+    pub fn serie(
+        &self,
+        metrica: &str,
+        scope: &str,
+        scope_name: &str,
+        last_n: usize,
+    ) -> anyhow::Result<Vec<Ponto>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT s.id, s.ts, s.commit_sha, m.value FROM metrics m JOIN snapshots s ON s.id = m.snapshot_id
+             WHERE m.scope = ?1 AND m.scope_name = ?2 AND m.key = ?3 ORDER BY s.id DESC LIMIT ?4",
+        )?;
+        let mut pontos = stmt
+            .query_map(params![scope, scope_name, metrica, last_n as i64], |l| {
+                Ok(Ponto {
+                    id: l.get(0)?,
+                    ts: l.get(1)?,
+                    commit_sha: l.get(2)?,
+                    valor: l.get(3)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        pontos.reverse();
+        Ok(pontos)
+    }
+
+    /// Todas as métricas de um snapshot: `(scope, scope_name, key) → value`.
+    pub fn metricas_do_snapshot(
+        &self,
+        snapshot_id: i64,
+    ) -> anyhow::Result<std::collections::HashMap<(String, String, String), f64>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT scope, scope_name, key, value FROM metrics WHERE snapshot_id = ?1")?;
+        let mapa = stmt
+            .query_map(params![snapshot_id], |l| {
+                let scope: String = l.get(0)?;
+                let nome: String = l.get(1)?;
+                let key: String = l.get(2)?;
+                let value: f64 = l.get(3)?;
+                Ok(((scope, nome, key), value))
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(mapa)
+    }
+
+    /// Chaves de métrica que existem (para a mensagem de métrica
+    /// desconhecida); com `scope`, só as dele.
+    pub fn chaves(&self, scope: Option<&str>) -> anyhow::Result<Vec<String>> {
+        let mut stmt = match scope {
+            Some(_) => self
+                .conn
+                .prepare("SELECT DISTINCT key FROM metrics WHERE scope = ?1 ORDER BY key")?,
+            None => self
+                .conn
+                .prepare("SELECT DISTINCT key FROM metrics ORDER BY key")?,
+        };
+        let lista = match scope {
+            Some(s) => stmt
+                .query_map(params![s], |l| l.get(0))?
+                .collect::<Result<Vec<String>, _>>()?,
+            None => stmt
+                .query_map([], |l| l.get(0))?
+                .collect::<Result<Vec<String>, _>>()?,
+        };
+        Ok(lista)
+    }
+}
+
+fn ler_snapshot(l: &rusqlite::Row<'_>) -> rusqlite::Result<Snapshot> {
+    Ok(Snapshot {
+        id: l.get(0)?,
+        ts: l.get(1)?,
+        commit_sha: l.get(2)?,
+        branch: l.get(3)?,
+        label: l.get(4)?,
+        dirty: l.get::<_, i64>(5)? != 0,
+    })
+}
+
+/// Uma linha de `metrics`: `(scope, scope_name, key, value)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Metrica {
+    pub scope: String,
+    pub scope_name: String,
+    pub key: String,
+    pub value: f64,
+}
+
+impl Metrica {
+    pub fn nova(scope: &str, scope_name: &str, key: &str, value: f64) -> Self {
+        Self {
+            scope: scope.to_string(),
+            scope_name: scope_name.to_string(),
+            key: key.to_string(),
+            value,
+        }
+    }
+}
+
+/// Agora em RFC3339 UTC (`2026-12-05T01:23:45+00:00`) + epoch em segundos.
+pub fn agora() -> (String, u64) {
+    let epoch = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or(Duration::ZERO)
+        .as_secs();
+    (rfc3339(epoch), epoch)
+}
+
+/// `epoch` (UTC) em RFC3339, sem dependência externa (algoritmo dias→civil).
+pub fn rfc3339(epoch: u64) -> String {
+    let (ano, mes, dia) = civil_da_epoch(epoch / 86_400);
+    let resto = epoch % 86_400;
+    format!(
+        "{ano:04}-{mes:02}-{dia:02}T{:02}:{:02}:{:02}+00:00",
+        resto / 3_600,
+        resto % 3_600 / 60,
+        resto % 60,
+    )
+}
+
+/// Dias desde 1970-01-01 → `(ano, mês, dia)` (algoritmo de Howard Hinnant).
+fn civil_da_epoch(dias: u64) -> (i64, u64, u64) {
+    let z = dias as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (if m <= 2 { y + 1 } else { y }, m as u64, d as u64)
+}
+
+/// `2026-12-05T01:23:45+00:00` → epoch (inverso do `rfc3339`; `None` se o
+/// formato não é o que o `agora` gera).
+pub fn parse_ts(ts: &str) -> Option<u64> {
+    let (data, hora) = ts.split_once('T')?;
+    let hora = hora.strip_suffix("+00:00")?;
+    let mut d = data.split('-');
+    let (ano, mes, dia): (i64, i64, i64) = (
+        d.next()?.parse().ok()?,
+        d.next()?.parse().ok()?,
+        d.next()?.parse().ok()?,
+    );
+    let mut h = hora.split(':');
+    let (hh, mm, ss): (u64, u64, u64) = (
+        h.next()?.parse().ok()?,
+        h.next()?.parse().ok()?,
+        h.next()?.parse().ok()?,
+    );
+    if d.next().is_some() || h.next().is_some() {
+        return None;
+    }
+    let y = if mes <= 2 { ano - 1 } else { ano };
+    let era = y.div_euclid(400);
+    let yoe = y.rem_euclid(400);
+    let mp = (mes + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + dia - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let dias = era * 146_097 + doe - 719_468;
+    if dias < 0 {
+        return None;
+    }
+    Some(dias as u64 * 86_400 + hh * 3_600 + mm * 60 + ss)
+}
+
+/// `há 3 dias` / `há 2 h` / `há 5 min` a partir de dois epochs.
+pub fn idade_humana_entre(agora_epoch: u64, entao_epoch: u64) -> String {
+    let delta = agora_epoch.saturating_sub(entao_epoch);
+    if delta < 60 {
+        "agora".to_string()
+    } else if delta < 3_600 {
+        let min = delta / 60;
+        if min == 1 {
+            "há 1 min".to_string()
+        } else {
+            format!("há {min} min")
+        }
+    } else if delta < 86_400 {
+        let h = delta / 3_600;
+        if h == 1 {
+            "há 1 h".to_string()
+        } else {
+            format!("há {h} h")
+        }
+    } else {
+        let d = delta / 86_400;
+        if d == 1 {
+            "há 1 dia".to_string()
+        } else {
+            format!("há {d} dias")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn raiz_tmp() -> (tempfile::TempDir, Root) {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = Root::new(tmp.path());
+        (tmp, root)
+    }
+
+    #[test]
+    fn migracao_idempotente_e_versao() {
+        let (_tmp, root) = raiz_tmp();
+        let loja = Store::open(&root).unwrap();
+        assert_eq!(loja.user_version().unwrap(), VERSAO_ESQUEMA);
+        drop(loja);
+        // Abrir de novo não falha nem migra de novo.
+        let loja2 = Store::open(&root).unwrap();
+        assert_eq!(loja2.user_version().unwrap(), VERSAO_ESQUEMA);
+    }
+
+    /// Duas conexões fazem operações curtas sem `database is locked`.
+    #[test]
+    fn duas_conexoes_sem_lock() {
+        let (_tmp, root) = raiz_tmp();
+        let mut a = Store::open(&root).unwrap();
+        let b = Store::open(&root).unwrap();
+        let (ts, _) = agora();
+        let id = a
+            .gravar_snapshot(
+                &ts,
+                Some("abc"),
+                Some("main"),
+                None,
+                false,
+                &[Metrica::nova("repo", ".", "code", 10.0)],
+            )
+            .unwrap();
+        assert_eq!(id, 1);
+        // A outra conexão lê na hora, sem lock.
+        let ultimo = b.ultimo_snapshot().unwrap().expect("snapshot");
+        assert_eq!(ultimo.id, 1);
+        assert_eq!(ultimo.commit_sha.as_deref(), Some("abc"));
+        let serie = b.serie("code", "repo", ".", 10).unwrap();
+        assert_eq!(serie.len(), 1);
+        assert_eq!(serie[0].valor, 10.0);
+    }
+
+    #[test]
+    fn serie_em_ordem_e_chaves() {
+        let (_tmp, root) = raiz_tmp();
+        let mut loja = Store::open(&root).unwrap();
+        for (i, v) in [100.0, 110.0, 121.0].into_iter().enumerate() {
+            let (ts, _) = agora();
+            loja.gravar_snapshot(
+                &ts,
+                Some(&format!("sha{i}")),
+                Some("main"),
+                None,
+                false,
+                &[Metrica::nova("repo", ".", "code", v)],
+            )
+            .unwrap();
+        }
+        let serie = loja.serie("code", "repo", ".", 2).unwrap();
+        assert_eq!(serie.len(), 2);
+        assert_eq!(serie[0].valor, 110.0);
+        assert_eq!(serie[1].valor, 121.0);
+        assert_eq!(serie[0].id + 1, serie[1].id);
+        // Métrica que não existe volta vazia; `chaves` lista a que existe.
+        assert!(loja.serie("x", "repo", ".", 10).unwrap().is_empty());
+        assert_eq!(loja.chaves(Some("repo")).unwrap(), vec!["code".to_string()]);
+    }
+
+    #[test]
+    fn rfc3339_ida_e_volta() {
+        for epoch in [0, 1_767_830_400, 1_796_918_400] {
+            let ts = rfc3339(epoch);
+            assert_eq!(parse_ts(&ts), Some(epoch), "{ts}");
+        }
+        assert_eq!(rfc3339(1_767_830_400), "2026-01-08T00:00:00+00:00");
+        assert!(parse_ts("nada").is_none());
+    }
+
+    #[test]
+    fn idade_humana() {
+        assert_eq!(idade_humana_entre(100, 100), "agora");
+        assert_eq!(idade_humana_entre(200, 100), "há 1 min");
+        assert_eq!(idade_humana_entre(600, 100), "há 8 min");
+        assert_eq!(idade_humana_entre(7_300, 100), "há 2 h");
+        assert_eq!(idade_humana_entre(90_000, 100), "há 1 dia");
+        assert_eq!(idade_humana_entre(300_000, 100), "há 3 dias");
+    }
+}

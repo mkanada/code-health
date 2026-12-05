@@ -6,3 +6,4 @@ pub mod mcp;
 pub mod report;
 pub mod root;
 pub mod runner;
+pub mod store;

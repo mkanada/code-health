@@ -105,6 +105,26 @@ pub enum ReportTool {
         #[arg(long)]
         json: bool,
     },
+    /// Lints de Rust pelo clippy (depuração; não é tool MCP).
+    #[command(name = "clippy")]
+    Clippy {
+        /// Caminho relativo à raiz (padrão: a raiz).
+        #[arg(long)]
+        path: Option<String>,
+        /// Imprime o `ClippyReport` em JSON em vez do texto.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Dependências e arquivos sem uso pelo cargo-shear (depuração).
+    #[command(name = "shear")]
+    Shear {
+        /// Caminho relativo à raiz (padrão: a raiz).
+        #[arg(long)]
+        path: Option<String>,
+        /// Imprime o `ShearReport` em JSON em vez do texto.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[cfg(test)]
@@ -125,7 +145,13 @@ mod tests {
             .expect("sem report")
             .render_help()
             .to_string();
-        for nome in ["health_summary", "largest_units", "duplicates_literal"] {
+        for nome in [
+            "health_summary",
+            "largest_units",
+            "duplicates_literal",
+            "clippy",
+            "shear",
+        ] {
             assert!(
                 ajuda_report.contains(nome),
                 "report sem {nome}:\n{ajuda_report}"

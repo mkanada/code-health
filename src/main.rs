@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use clap::Parser;
 use code_health::{
     cli::{Cli, Command, ReportTool},
-    collectors::{jscpd, scc},
+    collectors::{clippy, jscpd, rust_ws, scc, shear},
     config::Config,
     mcp::params::{Common, DuplicatesLiteralParams, HealthSummaryParams, LargestUnitsParams},
     root::Root,
@@ -131,6 +131,10 @@ fn cmd_report(raiz: &Root, config: &Config, tool: &ReportTool) -> i32 {
                 texto.is_error(),
             )
         }
+        ReportTool::Clippy { path, json } => {
+            cmd_report_clippy(raiz, config, path.as_deref(), *json)
+        }
+        ReportTool::Shear { path, json } => cmd_report_shear(raiz, config, path.as_deref(), *json),
     }
 }
 
@@ -212,6 +216,214 @@ fn report_json_jscpd(
             1
         }
     }
+}
+
+/// `report clippy`: lints dos workspaces sob o escopo (depuração, P06).
+fn cmd_report_clippy(raiz: &Root, config: &Config, path: Option<&str>, json: bool) -> i32 {
+    let abs = match raiz.resolve(path) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e:#}");
+            return 1;
+        }
+    };
+    let cab = cabecalho(raiz, &abs);
+    let bases = rust_ws::rust_workspaces(raiz, &abs, &config.general.exclude);
+    let mut hits = Vec::new();
+    let mut avisos = Vec::new();
+    for ws in &bases {
+        match clippy::collect(raiz, ws, config) {
+            Ok(saida) => {
+                hits.extend(saida.report.hits);
+                avisos.extend(saida.avisos);
+            }
+            Err(e) => {
+                eprintln!("{e:#}");
+                return 1;
+            }
+        }
+    }
+    // Workspaces ordenados + hits ordenados por workspace: a ordem global
+    // já sai `(path, line, rule)` sem precisar reordenar.
+    if json {
+        match serde_json::to_string_pretty(&clippy::ClippyReport { hits }) {
+            Ok(texto) => println!("{texto}"),
+            Err(e) => {
+                eprintln!("não foi possível serializar o relatório: {e:#}");
+                return 1;
+            }
+        }
+        for aviso in &avisos {
+            eprintln!("{aviso}");
+        }
+        return 0;
+    }
+    if bases.is_empty() {
+        println!("{cab}\nRust: sem crates Rust sob o escopo");
+        return 0;
+    }
+    let mut linhas = vec![format!(
+        "{cab}\nLints do clippy: {} ({} workspace(s))",
+        fmt_milhar(hits.len()),
+        bases.len()
+    )];
+    for (i, h) in hits.iter().enumerate() {
+        let valor = h.value.map(|v| format!(" (valor {v})")).unwrap_or_default();
+        linhas.push(format!(
+            "{}. {}:{}: {} [{}]{valor}",
+            i + 1,
+            h.path,
+            h.line,
+            h.rule,
+            h.level
+        ));
+    }
+    for aviso in &avisos {
+        linhas.push(aviso.clone());
+    }
+    println!("{}", linhas.join("\n"));
+    0
+}
+
+/// `report shear`: itens mortos dos workspaces sob o escopo (depuração, P06).
+fn cmd_report_shear(raiz: &Root, config: &Config, path: Option<&str>, json: bool) -> i32 {
+    let abs = match raiz.resolve(path) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e:#}");
+            return 1;
+        }
+    };
+    let cab = cabecalho(raiz, &abs);
+    let bases = rust_ws::rust_workspaces(raiz, &abs, &config.general.exclude);
+    let mut itens = Vec::new();
+    for ws in &bases {
+        match shear::collect(raiz, ws, config) {
+            Ok(rel) => itens.extend(rel.items),
+            Err(e) => {
+                eprintln!("{e:#}");
+                return 1;
+            }
+        }
+    }
+    if json {
+        return match serde_json::to_string_pretty(&shear::ShearReport { items: itens }) {
+            Ok(texto) => {
+                println!("{texto}");
+                0
+            }
+            Err(e) => {
+                eprintln!("não foi possível serializar o relatório: {e:#}");
+                1
+            }
+        };
+    }
+    if bases.is_empty() {
+        println!("{cab}\nRust: sem crates Rust sob o escopo");
+        return 0;
+    }
+    let mut linhas = vec![format!(
+        "{cab}\nItens mortos: {} ({} workspace(s))",
+        fmt_milhar(itens.len()),
+        bases.len()
+    )];
+    for (i, item) in itens.iter().enumerate() {
+        let descricao = match item {
+            shear::DeadItem::UnusedDependency { manifest, name } => {
+                format!("dependência sem uso `{name}` ({manifest})")
+            }
+            shear::DeadItem::MisplacedDependency {
+                manifest,
+                name,
+                should_be,
+            } => format!("dependência deslocada `{name}` ({manifest} → {should_be})"),
+            shear::DeadItem::OrphanFile { path } => format!("arquivo órfão: {path}"),
+            shear::DeadItem::UnusedDartFile { path } => format!("arquivo Dart sem uso: {path}"),
+            shear::DeadItem::UnusedDartMember {
+                path,
+                line,
+                name,
+                kind,
+            } => {
+                format!("{kind} sem uso `{name}` ({path}:{line})")
+            }
+        };
+        linhas.push(format!("{}. {descricao}", i + 1));
+    }
+    if itens
+        .iter()
+        .any(|i| matches!(i, shear::DeadItem::UnusedDependency { .. }))
+    {
+        linhas.push(shear::aviso_macros().to_string());
+    }
+    println!("{}", linhas.join("\n"));
+    0
+}
+
+/// `code-health · <nome> @ <git>\nEscopo: <rel ou "repositório inteiro">`.
+fn cabecalho(raiz: &Root, abs: &std::path::Path) -> String {
+    let nome = raiz
+        .path()
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| raiz.path().display().to_string());
+    let rel = raiz.rel(abs);
+    let escopo = if rel.is_empty() {
+        "repositório inteiro".to_string()
+    } else {
+        rel
+    };
+    format!(
+        "code-health · {nome} @ {}\nEscopo: {escopo}",
+        git_resumo(raiz)
+    )
+}
+
+/// `abc1234 (limpo)` / `abc1234 (sujo: N arquivos)` / `sem git`.
+fn git_resumo(raiz: &Root) -> String {
+    let curto = code_health::runner::run_tool(
+        "git",
+        &["rev-parse", "--short", "HEAD"],
+        raiz.path(),
+        std::time::Duration::from_secs(10),
+        &[],
+    )
+    .ok()
+    .filter(|o| o.status == Some(0))
+    .map(|o| o.stdout.trim().to_string())
+    .filter(|s| !s.is_empty());
+    let Some(commit) = curto else {
+        return "sem git".to_string();
+    };
+    let sujos = code_health::runner::run_tool(
+        "git",
+        &["status", "--porcelain"],
+        raiz.path(),
+        std::time::Duration::from_secs(10),
+        &[],
+    )
+    .ok()
+    .filter(|o| o.status == Some(0))
+    .map(|o| o.stdout.lines().filter(|l| !l.trim().is_empty()).count())
+    .unwrap_or(0);
+    if sujos == 0 {
+        format!("{commit} (limpo)")
+    } else {
+        format!("{commit} (sujo: {sujos} arquivos)")
+    }
+}
+
+/// `918` → `918`; milhares com ponto (só para o texto, como no P04).
+fn fmt_milhar(n: usize) -> String {
+    let s = n.to_string();
+    let mut saida = String::new();
+    for (i, c) in s.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 {
+            saida.push('.');
+        }
+        saida.push(c);
+    }
+    saida.chars().rev().collect()
 }
 
 /// Texto no stdout + saída 0; erro no stderr + saída 1 (stdout vazio).

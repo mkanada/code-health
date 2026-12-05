@@ -19,8 +19,32 @@ fn ajuda_lista_todos_os_comandos() {
         .expect("spawn");
     assert!(saida.status.success());
     let texto = String::from_utf8_lossy(&saida.stdout).into_owned();
-    for nome in ["health_summary", "largest_units", "duplicates_literal"] {
+    for nome in [
+        "health_summary",
+        "largest_units",
+        "duplicates_literal",
+        "clippy",
+        "shear",
+    ] {
         assert!(texto.contains(nome), "report sem {nome}:\n{texto}");
+    }
+}
+
+#[test]
+fn clippy_e_shear_rejeitam_path_fora_da_raiz() {
+    for tool in ["clippy", "shear"] {
+        let saida = binario()
+            .args(["report", tool, "--path", "../.."])
+            .output()
+            .expect("spawn");
+        assert_eq!(saida.status.code(), Some(1), "tool {tool}");
+        let stdout = String::from_utf8_lossy(&saida.stdout);
+        let stderr = String::from_utf8_lossy(&saida.stderr);
+        assert!(stdout.is_empty(), "stdout devia estar vazio: {stdout:?}");
+        assert!(
+            stderr.contains("caminho fora do repositório"),
+            "stderr sem motivo: {stderr:?}"
+        );
     }
 }
 

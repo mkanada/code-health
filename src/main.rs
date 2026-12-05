@@ -9,7 +9,8 @@ use code_health::{
 };
 use tracing_subscriber::{EnvFilter, fmt};
 
-fn main() {
+#[tokio::main]
+async fn main() {
     let cli = Cli::parse();
     configura_log(cli.verbose);
 
@@ -22,10 +23,15 @@ fn main() {
     for aviso in avisos {
         tracing::warn!("{aviso}");
     }
-    let _ = config;
 
     let codigo = match &cli.command {
-        Command::Serve => ainda_nao("P03"),
+        Command::Serve => match code_health::mcp::serve(raiz, config).await {
+            Ok(()) => 0,
+            Err(e) => {
+                tracing::error!("serve falhou: {e:#}");
+                1
+            }
+        },
         Command::Report { .. } => ainda_nao("P04"),
         Command::Check { .. } => ainda_nao("P14"),
         Command::Snapshot { .. } => ainda_nao("P08"),

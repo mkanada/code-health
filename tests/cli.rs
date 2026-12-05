@@ -16,22 +16,6 @@ fn ajuda_lista_todos_os_comandos() {
 }
 
 #[test]
-fn serve_ainda_nao_implementado() {
-    let saida = binario().arg("serve").output().expect("spawn");
-    assert_eq!(saida.status.code(), Some(1));
-    let stdout = String::from_utf8_lossy(&saida.stdout);
-    let stderr = String::from_utf8_lossy(&saida.stderr);
-    assert!(
-        stdout.is_empty(),
-        "stdout deveria estar vazio, veio: {stdout:?}"
-    );
-    assert!(
-        stderr.contains("ainda não implementado (P03)"),
-        "stderr sem marcador P03: {stderr:?}"
-    );
-}
-
-#[test]
 fn outros_comandos_ainda_nao_implementados() {
     for (args, passo) in [
         (vec!["report", "health_summary"], "P04"),
